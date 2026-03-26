@@ -34,8 +34,6 @@
         #wheel-wrap { position: fixed; top: 16px; right: 4px; z-index: 1000; }
         #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.18); display: block; }
         #colorWheel:active { cursor: grabbing; }
-            @keyframes fadeInPage { from { opacity: 0; } to { opacity: 1; } }
-        body { animation: fadeInPage 0.7s ease forwards; }
     </style>
     <script>
         const _h=localStorage.getItem("amyThemeHue");
@@ -49,12 +47,10 @@
         <div class="orb orb3"></div>
         <div class="orb orb4"></div>
     </div>
-    <div id="wheel-wrap">
-        <canvas id="colorWheel" width="104" height="104"></canvas>
-    </div>
+    <div id="wheel-wrap"><canvas id="colorWheel" width="104" height="104"></canvas></div>
     <div class="page">
         <nav>
-            <a href="index.html">About</a>
+            <a href="about.html">About</a>
             <a href="experience.html">Experience</a>
             <a href="projects.html" class="active">Projects</a>
             <a href="sidequest.html">Side Quests</a>
