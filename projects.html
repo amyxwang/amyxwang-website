@@ -111,5 +111,86 @@
     </script>
 
 
+
+
+
+    <script>
+        (function() {
+            function showLoader(onDone) {
+                const W = window.innerWidth, H = window.innerHeight;
+                const overlay = document.createElement('div');
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;pointer-events:all;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(255,255,255,0.15);opacity:0;transition:opacity 0.2s;';
+                document.body.appendChild(overlay);
+                requestAnimationFrame(() => { overlay.style.opacity = '1'; });
+
+                const cv = document.createElement('canvas');
+                cv.width = 80; cv.height = 80;
+                cv.style.cssText = 'width:80px;height:80px;';
+                overlay.appendChild(cv);
+                const ctx = cv.getContext('2d');
+                const cx = 40, cy = 40, R = 28;
+                let angle = 0, raf;
+
+                function draw() {
+                    ctx.clearRect(0, 0, 80, 80);
+                    // Glass ring background
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+
+                    // Spinning arc
+                    const g = ctx.createLinearGradient(
+                        cx + Math.cos(angle) * R, cy + Math.sin(angle) * R,
+                        cx + Math.cos(angle + Math.PI) * R, cy + Math.sin(angle + Math.PI) * R
+                    );
+                    g.addColorStop(0, 'rgba(255,255,255,0.05)');
+                    g.addColorStop(0.5, 'rgba(255,255,255,0.9)');
+                    g.addColorStop(1, 'rgba(255,255,255,0.05)');
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R, angle, angle + Math.PI * 1.4);
+                    ctx.strokeStyle = g;
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+
+                    // Glass highlight dot at tip
+                    const tipX = cx + Math.cos(angle) * R;
+                    const tipY = cy + Math.sin(angle) * R;
+                    ctx.beginPath();
+                    ctx.arc(tipX, tipY, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+                    ctx.fill();
+
+                    angle += 0.06;
+                    raf = requestAnimationFrame(draw);
+                }
+                draw();
+
+                return function hide() {
+                    cancelAnimationFrame(raf);
+                    overlay.style.transition = 'opacity 0.25s';
+                    overlay.style.opacity = '0';
+                    setTimeout(() => { overlay.remove(); if (onDone) onDone(); }, 250);
+                };
+            }
+
+            // Nav click — show loader, navigate after min 600ms
+            document.querySelectorAll('nav a:not(.active)').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (!href) return;
+                    e.preventDefault();
+                    let navigated = false;
+                    const hide = showLoader(() => {
+                        window.location.href = href;
+                    });
+                    setTimeout(() => { hide(); }, 700);
+                });
+            });
+        })();
+    </script>
+
 </body>
 </html>
