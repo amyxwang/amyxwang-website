@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amy Wang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; width: 100%; background: #fff; overflow: hidden; font-family: 'Gelasio', serif; }
+        #btn-wrap {
+            position: fixed; inset: 0; z-index: 10;
+            display: flex; align-items: center; justify-content: center;
+            transition: opacity 0.35s;
+        }
+        #crack-btn {
+            font-family: 'Gelasio', serif;
+            font-size: 0.95rem; font-weight: 400;
+            letter-spacing: 0.2em; color: rgba(0,0,0,0.5);
+            background: transparent;
+            border: 1px solid rgba(0,0,0,0.15);
+            border-radius: 50px; padding: 14px 38px;
+            cursor: pointer; transition: color 0.2s, border-color 0.2s, transform 0.2s;
+        }
+        #crack-btn:hover { color: rgba(0,0,0,0.8); border-color: rgba(0,0,0,0.3); transform: scale(1.04); }
+        canvas { position: fixed; inset: 0; z-index: 1; }
+    </style>
+</head>
+<body>
+    <div id="btn-wrap"><button id="crack-btn">click to crack</button></div>
+    <canvas id="c"></canvas>
+
+    <script>
+        const canvas = document.getElementById('c');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+        function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function randRange(a, b) { return a + Math.random() * (b - a); }
+        function easeOut(t, p) { return 1 - Math.pow(1 - t, p); }
+        function easeIn(t, p) { return Math.pow(t, p); }
+        function lerp(a, b, t) { return a + (b - a) * t; }
+
+        // Sample name pixel positions
+        function getNamePoints() {
+            const off = document.createElement('canvas');
+            off.width = W; off.height = H;
+            const octx = off.getContext('2d');
+            const fs = Math.min(W * 0.14, 120);
+            octx.font = `600 ${fs}px Gelasio, serif`;
+            octx.fillStyle = '#000';
+            octx.textAlign = 'center';
+            octx.textBaseline = 'middle';
+            octx.fillText('Amy Wang', W / 2, H / 2);
+            const data = octx.getImageData(0, 0, W, H).data;
+            const pts = [];
+            const step = 2;
+            for (let y = 0; y < H; y += step) {
+                for (let x = 0; x < W; x += step) {
+                    if (data[(y * W + x) * 4 + 3] > 120) pts.push({ x, y });
+                }
+            }
+            return pts;
+        }
+
+        // Each particle travels from (ox,oy) → name position
+        function buildParticles(ox, oy, namePts) {
+            const shuffled = namePts.slice().sort(() => Math.random() - 0.5);
+            const count = Math.min(shuffled.length, 1400);
+            const corners = [
+                { x: 0, y: 0 }, { x: W, y: 0 },
+                { x: 0, y: H }, { x: W, y: H }
+            ];
+            return shuffled.slice(0, count).map(target => {
+                const corner = corners[Math.floor(Math.random() * 4)];
+                return {
+                    ox, oy,
+                    tx: target.x, ty: target.y,    // name destination
+                    cx: corner.x, cy: corner.y,    // corner destination
+                    hue: Math.round(randRange(0, 360)),
+                    size: randRange(1.5, 3),
+                    delay: randRange(0, 0.45),       // stagger arrive
+                    shootDelay: randRange(0, 0.3),   // stagger shoot
+                };
+            });
+        }
+
+        function drawParticles(particles, phase, phaseT) {
+            ctx.clearRect(0, 0, W, H);
+            for (const p of particles) {
+                let x, y, alpha;
+
+                if (phase === 'form') {
+                    // Travel from origin to name position
+                    const pt = Math.max(0, (phaseT - p.delay) / (1 - p.delay));
+                    const t = easeOut(Math.min(pt, 1), 3);
+                    x = lerp(p.ox, p.tx, t);
+                    y = lerp(p.oy, p.ty, t);
+                    alpha = Math.min(pt * 3, 1);
+                } else {
+                    // Shoot from name position to corner
+                    const pt = Math.max(0, (phaseT - p.shootDelay) / (1 - p.shootDelay));
+                    const t = easeIn(Math.min(pt, 1), 2);
+                    x = lerp(p.tx, p.cx, t);
+                    y = lerp(p.ty, p.cy, t);
+                    alpha = Math.max(0, 1 - easeIn(Math.min(pt, 1), 1.5));
+                }
+
+                if (alpha <= 0) continue;
+                ctx.beginPath();
+                ctx.arc(x, y, p.size * alpha, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${p.hue},60%,55%,${alpha * 0.75})`;
+                ctx.shadowBlur = 0;
+                ctx.fill();
+            }
+        }
+
+        const btnWrap = document.getElementById('btn-wrap');
+        const btn = document.getElementById('crack-btn');
+
+        // Pre-load font
+        let namePts = null;
+        document.fonts.load('600 80px Gelasio').then(() => {
+            namePts = getNamePoints();
+        });
+
+        btn.addEventListener('click', function (e) {
+            const ox = e.clientX;
+            const oy = e.clientY;
+            btnWrap.style.opacity = '0';
+            btnWrap.style.pointerEvents = 'none';
+
+            document.fonts.ready.then(() => {
+                const pts = namePts || getNamePoints();
+                const particles = buildParticles(ox, oy, pts);
+
+                // Phase 1: particles fly from click to form name
+                const formDur = 1200;
+                const holdDur = 800;
+                const formStart = performance.now();
+
+                function formFrame(now) {
+                    const t = Math.min((now - formStart) / formDur, 1);
+                    drawParticles(particles, 'form', t);
+                    if (t < 1) requestAnimationFrame(formFrame);
+                    else setTimeout(() => shoot(particles), holdDur);
+                }
+                requestAnimationFrame(formFrame);
+            });
+        });
+
+        function shoot(particles) {
+            // Give each particle a random outward velocity from its name position
+            const bubbles = particles.map(p => {
+                const angle = randRange(0, Math.PI * 2);
+                const speed = randRange(200, 700);
+                return {
+                    x: p.tx, y: p.ty,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    gravity: randRange(80, 180),
+                    hue: p.hue,
+                    size: p.size,
+                    startT: randRange(0, 0.2),
+                };
+            });
+
+            const shootDur = 1100;
+            const shootStart = performance.now();
+            let last = shootStart;
+
+            function frame(now) {
+                const t = Math.min((now - shootStart) / shootDur, 1);
+                const dt = (now - last) / 1000;
+                last = now;
+
+                ctx.clearRect(0, 0, W, H);
+
+                for (const b of bubbles) {
+                    const lt = Math.max(0, (t - b.startT) / (1 - b.startT));
+                    if (lt <= 0) continue;
+                    const alpha = Math.max(0, 1 - Math.pow(lt, 1.8));
+                    if (alpha <= 0) continue;
+
+                    const elapsed = lt * shootDur / 1000;
+                    const x = b.x + b.vx * elapsed;
+                    const y = b.y + b.vy * elapsed + 0.5 * b.gravity * elapsed * elapsed;
+                    const r = b.size * (1 + lt * 1.5);
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${b.hue},55%,58%,${alpha * 0.7})`;
+                    ctx.shadowBlur = 0; //
+                    ctx.shadowBlur = 8;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                if (t < 1) requestAnimationFrame(frame);
+                else window.location.href = 'index.html';
+            }
+            requestAnimationFrame(frame);
+        }
+    </script>
+</body>
+</html>
