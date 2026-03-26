@@ -201,9 +201,13 @@
                 }
 
                 if (t < 1) requestAnimationFrame(frame);
-                else window.location.href = 'index.html';
+                else fadeToWhite();
             }
             requestAnimationFrame(frame);
+        }
+
+        function fadeToWhite() {
+            setTimeout(() => { window.location.href = 'index.html'; }, 100);
         }
     </script>
 </body>
