@@ -110,21 +110,59 @@
     </script>
     <script>
         (function() {
-            if (!document.referrer.includes('index.html') && sessionStorage.getItem('fromLanding') !== '1') return;
+            if (sessionStorage.getItem('fromLanding') !== '1') return;
             sessionStorage.removeItem('fromLanding');
             const W = window.innerWidth, H = window.innerHeight;
             const maxR = Math.ceil(Math.sqrt(W * W + H * H) * 1.1);
-            const overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;pointer-events:none;';
+            const ox = W, oy = 0;
+
+            // Reliable white base using clipPath — no canvas compositing
+            const base = document.createElement('div');
+            base.style.cssText = 'position:fixed;inset:0;z-index:99998;background:#fff;pointer-events:none;';
+            document.body.appendChild(base);
+
+            // Ripple canvas on top
+            const overlay = document.createElement('canvas');
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;pointer-events:none;';
+            overlay.width = W; overlay.height = H;
             document.body.appendChild(overlay);
-            const dur = 1100, start = performance.now();
+            const cx = overlay.getContext('2d');
+
+            const rippleDur = 1500;
+            const fadeDur = 1800;
+            const start = performance.now();
+            const waves = 3;
+
             function frame(now) {
-                const t = Math.min((now - start) / dur, 1);
-                const ease = 1 - Math.pow(1 - t, 2.8);
-                const r = Math.ceil(maxR * ease);
-                overlay.style.clipPath = `circle(${maxR - r}px at ${W}px 0px)`;
-                if (t < 1) requestAnimationFrame(frame);
-                else overlay.remove();
+                const elapsed = now - start;
+
+                // Soft blurry reveal from top-right to bottom-left via radial gradient
+                const fp = Math.min(elapsed / fadeDur, 1);
+                const fadeEase = 1 - Math.pow(1 - fp, 2.5);
+                // Gradient centre moves from top-right toward bottom-left as it reveals
+                const gx = Math.round(W - W * fadeEase * 0.3);
+                const gy = Math.round(H * fadeEase * 0.3);
+                const inner = Math.round(maxR * fadeEase * 0.6);
+                const outer = Math.round(maxR * fadeEase);
+                base.style.background = `radial-gradient(circle at ${W}px 0px, transparent ${inner}px, white ${outer}px)`;
+
+                // Ripple
+                const p = Math.min(elapsed / rippleDur, 1);
+                cx.clearRect(0, 0, W, H);
+                for (let i = waves - 1; i >= 0; i--) {
+                    const delay = i * 0.18;
+                    const wp = Math.max(0, Math.min((p - delay) / (1 - delay), 1));
+                    const ease = 1 - Math.pow(1 - wp, 2.5);
+                    const alpha = Math.max(0, (1 - Math.pow(wp, 1.6)) * 0.45);
+                    if (alpha <= 0) continue;
+                    cx.beginPath();
+                    cx.arc(ox, oy, maxR * ease * 0.4, 0, Math.PI * 2);
+                    cx.fillStyle = `rgba(255,255,255,${alpha})`;
+                    cx.fill();
+                }
+
+                if (elapsed < fadeDur) requestAnimationFrame(frame);
+                else { base.remove(); overlay.remove(); }
             }
             requestAnimationFrame(frame);
         })();
