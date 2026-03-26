@@ -12,36 +12,28 @@
         *, *::before, *::after { box-sizing: border-box; }
         html, body { min-height: 100%; }
         body { font-family: 'Gelasio', serif; line-height: 1.8; color: var(--text); margin: 0; padding: 0; background: hsl(var(--hue),60%,88%); position: relative; overflow-x: hidden; }
-
         .bg-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
         .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55; }
         .orb1 { width: 520px; height: 520px; background: hsl(var(--hue),80%,65%); top: -120px; left: -100px; }
         .orb2 { width: 420px; height: 420px; background: hsl(calc(var(--hue) + 40),75%,70%); bottom: -80px; right: -80px; }
         .orb3 { width: 300px; height: 300px; background: hsl(calc(var(--hue) - 30),70%,75%); top: 40%; left: 55%; }
         .orb4 { width: 600px; height: 600px; background: rgba(255,255,255,0.55); top: 50%; left: 50%; transform: translate(-50%,-50%); filter: blur(90px); }
-
         .page { position: relative; z-index: 1; max-width: 850px; margin: 0 auto; padding: 60px 20px; }
-
         nav { margin-bottom: 60px; padding: 12px 16px; display: flex; gap: 8px; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--glass-border); border-radius: 50px; box-shadow: var(--glass-shadow); justify-content: center; }
         nav a { text-decoration: none; color: var(--text); font-weight: 500; padding: 8px 20px; border-radius: 25px; transition: 0.2s; }
         nav a:hover { background: rgba(255,255,255,0.35); }
         .active { background: var(--accent) !important; color: white !important; }
-
         .glass-card { background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: var(--glass-shadow); padding: 50px; transition: transform 0.2s, box-shadow 0.2s; }
         .glass-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.16); }
-
         h1 { font-size: 3.5rem; margin: 0 0 15px 0; color: var(--accent); font-weight: 700; letter-spacing: -1px; }
         .bio { font-size: 1.25rem; margin-bottom: 30px; }
         .contact-list { list-style: none; padding: 0; display: flex; gap: 20px; }
         .link { color: var(--accent); text-decoration: none; font-weight: 600; padding: 10px 20px; border: 2px solid var(--accent); border-radius: 12px; transition: 0.3s; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); }
         .link:hover { background: var(--accent); color: white; }
         strong { color: var(--accent); }
-
         #wheel-wrap { position: fixed; top: 16px; right: 4px; z-index: 1000; }
         #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.18); display: block; }
         #colorWheel:active { cursor: grabbing; }
-
-        @keyframes fadeInPage { from { opacity: 0; } to { opacity: 1; } }
     </style>
     <script>
         const _h=localStorage.getItem("amyThemeHue");
@@ -55,11 +47,9 @@
         <div class="orb orb3"></div>
         <div class="orb orb4"></div>
     </div>
-
     <div id="wheel-wrap">
         <canvas id="colorWheel" width="104" height="104"></canvas>
     </div>
-
     <div class="page">
         <nav>
             <a href="index.html" class="active">About</a>
@@ -76,7 +66,6 @@
             </ul>
         </div>
     </div>
-
     <script>
         const canvas = document.getElementById('colorWheel');
         const ctx = canvas.getContext('2d');
@@ -119,37 +108,28 @@
         if(saved!==null)applyHue(parseFloat(saved));
         draw();
     </script>
-
     <script>
-        // Only run reveal when coming from landing page
         (function() {
             if (!document.referrer.includes('landing.html') && sessionStorage.getItem('fromLanding') !== '1') return;
             sessionStorage.removeItem('fromLanding');
 
-            const cv = document.createElement('canvas');
-            cv.style.cssText = 'position:fixed;inset:0;z-index:99999;pointer-events:none;';
-            document.body.appendChild(cv);
-            const cx = cv.getContext('2d');
-            cv.width = window.innerWidth;
-            cv.height = window.innerHeight;
-            const W = cv.width, H = cv.height;
-            const maxR = Math.sqrt(W * W + H * H) * 1.05;
+            const W = window.innerWidth, H = window.innerHeight;
+            const maxR = Math.ceil(Math.sqrt(W * W + H * H) * 1.1);
+
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;pointer-events:none;';
+            document.body.appendChild(overlay);
+
             const dur = 1100;
             const start = performance.now();
 
             function frame(now) {
                 const t = Math.min((now - start) / dur, 1);
                 const ease = 1 - Math.pow(1 - t, 2.8);
-                const r = maxR * ease;
-                cx.globalCompositeOperation = 'source-over';
-                cx.fillStyle = '#ffffff';
-                cx.fillRect(0, 0, W, H);
-                cx.globalCompositeOperation = 'destination-out';
-                cx.beginPath();
-                cx.arc(W, 0, r, 0, Math.PI * 2);
-                cx.fill();
+                const r = Math.ceil(maxR * ease);
+                overlay.style.clipPath = `circle(${maxR - r}px at ${W}px 0px)`;
                 if (t < 1) requestAnimationFrame(frame);
-                else cv.remove();
+                else overlay.remove();
             }
             requestAnimationFrame(frame);
         })();

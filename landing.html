@@ -165,7 +165,6 @@
             function frame(now) {
                 const t = Math.min((now - shootStart) / shootDur, 1);
                 ctx.clearRect(0, 0, W, H);
-
                 for (const b of bubbles) {
                     const lt = Math.max(0, (t - b.startT) / (1 - b.startT));
                     if (lt <= 0) continue;
@@ -180,9 +179,11 @@
                     ctx.fillStyle = `hsla(${b.hue},55%,58%,${alpha * 0.7})`;
                     ctx.fill();
                 }
-
                 if (t < 1) requestAnimationFrame(frame);
-                else { sessionStorage.setItem('fromLanding','1'); window.location.href = 'index.html'; }
+                else {
+                    sessionStorage.setItem('fromLanding', '1');
+                    window.location.href = 'index.html';
+                }
             }
             requestAnimationFrame(frame);
         }
