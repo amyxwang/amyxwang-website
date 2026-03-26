@@ -100,7 +100,7 @@
             function showLoader(onDone) {
                 const W = window.innerWidth, H = window.innerHeight;
                 const overlay = document.createElement('div');
-                overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;pointer-events:all;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(255,255,255,0.15);opacity:0;transition:opacity 0.2s;';
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;pointer-events:all;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(255,255,255,0.15);opacity:0;transition:opacity 0.5s ease;';
                 document.body.appendChild(overlay);
                 requestAnimationFrame(() => { overlay.style.opacity = '1'; });
 
@@ -151,9 +151,9 @@
 
                 return function hide() {
                     cancelAnimationFrame(raf);
-                    overlay.style.transition = 'opacity 0.25s';
+                    overlay.style.transition = 'opacity 0.5s ease';
                     overlay.style.opacity = '0';
-                    setTimeout(() => { overlay.remove(); if (onDone) onDone(); }, 250);
+                    setTimeout(() => { overlay.remove(); if (onDone) onDone(); }, 500);
                 };
             }
 
@@ -167,12 +167,11 @@
                     const hide = showLoader(() => {
                         window.location.href = href;
                     });
-                    setTimeout(() => { hide(); }, 700);
+                    setTimeout(() => { hide(); }, 1000);
                 });
             });
         })();
     </script>
 
 </body>
-</html>
 </html>
