@@ -40,7 +40,9 @@
         #wheel-wrap { position: fixed; top: 16px; right: 4px; z-index: 1000; }
         #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.18); display: block; }
         #colorWheel:active { cursor: grabbing; }
-        </style>
+
+        @keyframes fadeInPage { from { opacity: 0; } to { opacity: 1; } }
+    </style>
     <script>
         const _h=localStorage.getItem("amyThemeHue");
         if(_h){const _r=document.documentElement;_r.style.setProperty("--hue",_h);_r.style.setProperty("--accent","hsl("+_h+",78%,38%)");}
@@ -85,7 +87,7 @@
         function draw() {
             ctx.clearRect(0, 0, S, S);
             for (let i = 0; i < 360; i++) {
-                const a0 = (i/360)*Math.PI*2+rot, a1 = ((i+1)/360)*Math.PI*2+rot;
+                const a0=(i/360)*Math.PI*2+rot, a1=((i+1)/360)*Math.PI*2+rot;
                 ctx.beginPath(); ctx.moveTo(CX,CY); ctx.arc(CX,CY,R,a0,a1); ctx.closePath();
                 ctx.fillStyle=`hsl(${i},80%,45%)`; ctx.fill();
             }
@@ -117,25 +119,21 @@
         if(saved!==null)applyHue(parseFloat(saved));
         draw();
     </script>
+
     <script>
+        // Only run reveal when coming from landing page
         (function() {
-            const h = parseFloat(localStorage.getItem('amyThemeHue') || '220');
+            if (!document.referrer.includes('landing.html') && sessionStorage.getItem('fromLanding') !== '1') return;
+            sessionStorage.removeItem('fromLanding');
 
-            // Create overlay div — solid white, sits on top of everything
-            const overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;pointer-events:none;';
-            document.body.appendChild(overlay);
-
-            // Create canvas on top of overlay for the cutout
             const cv = document.createElement('canvas');
-            cv.style.cssText = 'position:fixed;inset:0;z-index:100000;pointer-events:none;';
+            cv.style.cssText = 'position:fixed;inset:0;z-index:99999;pointer-events:none;';
             document.body.appendChild(cv);
             const cx = cv.getContext('2d');
             cv.width = window.innerWidth;
             cv.height = window.innerHeight;
             const W = cv.width, H = cv.height;
             const maxR = Math.sqrt(W * W + H * H) * 1.05;
-
             const dur = 1100;
             const start = performance.now();
 
@@ -143,27 +141,15 @@
                 const t = Math.min((now - start) / dur, 1);
                 const ease = 1 - Math.pow(1 - t, 2.8);
                 const r = maxR * ease;
-
-                cx.clearRect(0, 0, W, H);
-                // Draw white rectangle
+                cx.globalCompositeOperation = 'source-over';
                 cx.fillStyle = '#ffffff';
                 cx.fillRect(0, 0, W, H);
-                // Punch a growing hole from top-left corner
                 cx.globalCompositeOperation = 'destination-out';
                 cx.beginPath();
                 cx.arc(W, 0, r, 0, Math.PI * 2);
                 cx.fill();
-                cx.globalCompositeOperation = 'source-over';
-
-                // Shrink the white overlay to match
-                overlay.style.clipPath = `circle(${r}px at 0 0)`;
-                overlay.style.background = '#fff';
-                // Invert: overlay is white OUTSIDE the circle
-                // Use canvas as the white layer instead
-                overlay.style.opacity = '0';
-
                 if (t < 1) requestAnimationFrame(frame);
-                else { cv.remove(); overlay.remove(); }
+                else cv.remove();
             }
             requestAnimationFrame(frame);
         })();

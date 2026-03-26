@@ -45,7 +45,6 @@
         function easeIn(t, p) { return Math.pow(t, p); }
         function lerp(a, b, t) { return a + (b - a) * t; }
 
-        // Sample name pixel positions
         function getNamePoints() {
             const off = document.createElement('canvas');
             off.width = W; off.height = H;
@@ -67,7 +66,6 @@
             return pts;
         }
 
-        // Each particle travels from (ox,oy) → name position
         function buildParticles(ox, oy, namePts) {
             const shuffled = namePts.slice().sort(() => Math.random() - 0.5);
             const count = Math.min(shuffled.length, 1400);
@@ -79,12 +77,12 @@
                 const corner = corners[Math.floor(Math.random() * 4)];
                 return {
                     ox, oy,
-                    tx: target.x, ty: target.y,    // name destination
-                    cx: corner.x, cy: corner.y,    // corner destination
+                    tx: target.x, ty: target.y,
+                    cx: corner.x, cy: corner.y,
                     hue: Math.round(randRange(0, 360)),
                     size: randRange(1.5, 3),
-                    delay: randRange(0, 0.45),       // stagger arrive
-                    shootDelay: randRange(0, 0.3),   // stagger shoot
+                    delay: randRange(0, 0.45),
+                    shootDelay: randRange(0, 0.3),
                 };
             });
         }
@@ -93,28 +91,23 @@
             ctx.clearRect(0, 0, W, H);
             for (const p of particles) {
                 let x, y, alpha;
-
                 if (phase === 'form') {
-                    // Travel from origin to name position
                     const pt = Math.max(0, (phaseT - p.delay) / (1 - p.delay));
                     const t = easeOut(Math.min(pt, 1), 3);
                     x = lerp(p.ox, p.tx, t);
                     y = lerp(p.oy, p.ty, t);
                     alpha = Math.min(pt * 3, 1);
                 } else {
-                    // Shoot from name position to corner
                     const pt = Math.max(0, (phaseT - p.shootDelay) / (1 - p.shootDelay));
                     const t = easeIn(Math.min(pt, 1), 2);
                     x = lerp(p.tx, p.cx, t);
                     y = lerp(p.ty, p.cy, t);
                     alpha = Math.max(0, 1 - easeIn(Math.min(pt, 1), 1.5));
                 }
-
                 if (alpha <= 0) continue;
                 ctx.beginPath();
                 ctx.arc(x, y, p.size * alpha, 0, Math.PI * 2);
                 ctx.fillStyle = `hsla(${p.hue},60%,55%,${alpha * 0.75})`;
-                ctx.shadowBlur = 0;
                 ctx.fill();
             }
         }
@@ -122,7 +115,6 @@
         const btnWrap = document.getElementById('btn-wrap');
         const btn = document.getElementById('crack-btn');
 
-        // Pre-load font
         let namePts = null;
         document.fonts.load('600 80px Gelasio').then(() => {
             namePts = getNamePoints();
@@ -138,7 +130,6 @@
                 const pts = namePts || getNamePoints();
                 const particles = buildParticles(ox, oy, pts);
 
-                // Phase 1: particles fly from click to form name
                 const formDur = 1200;
                 const holdDur = 800;
                 const formStart = performance.now();
@@ -154,7 +145,6 @@
         });
 
         function shoot(particles) {
-            // Give each particle a random outward velocity from its name position
             const bubbles = particles.map(p => {
                 const angle = randRange(0, Math.PI * 2);
                 const speed = randRange(200, 700);
@@ -171,13 +161,9 @@
 
             const shootDur = 1100;
             const shootStart = performance.now();
-            let last = shootStart;
 
             function frame(now) {
                 const t = Math.min((now - shootStart) / shootDur, 1);
-                const dt = (now - last) / 1000;
-                last = now;
-
                 ctx.clearRect(0, 0, W, H);
 
                 for (const b of bubbles) {
@@ -185,29 +171,20 @@
                     if (lt <= 0) continue;
                     const alpha = Math.max(0, 1 - Math.pow(lt, 1.8));
                     if (alpha <= 0) continue;
-
                     const elapsed = lt * shootDur / 1000;
                     const x = b.x + b.vx * elapsed;
                     const y = b.y + b.vy * elapsed + 0.5 * b.gravity * elapsed * elapsed;
                     const r = b.size * (1 + lt * 1.5);
-
                     ctx.beginPath();
                     ctx.arc(x, y, r, 0, Math.PI * 2);
                     ctx.fillStyle = `hsla(${b.hue},55%,58%,${alpha * 0.7})`;
-                    ctx.shadowBlur = 0; //
-                    ctx.shadowBlur = 8;
                     ctx.fill();
-                    ctx.shadowBlur = 0;
                 }
 
                 if (t < 1) requestAnimationFrame(frame);
-                else fadeToWhite();
+                else { sessionStorage.setItem('fromLanding','1'); window.location.href = 'index.html'; }
             }
             requestAnimationFrame(frame);
-        }
-
-        function fadeToWhite() {
-            setTimeout(() => { window.location.href = 'index.html'; }, 100);
         }
     </script>
 </body>
