@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amy Wang | Side Quests</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --hue: 220; --bg: hsl(var(--hue),70%,82%); --card-bg: #ffffff; --text: #2c3e50; --accent: hsl(var(--hue),78%,45%); --hover-bg: hsl(var(--hue),60%,72%); --shadow: 0 10px 25px hsla(var(--hue),70%,40%,0.18); }
+        body { font-family: 'Gelasio', serif; line-height: 1.8; color: var(--text); background-color: var(--bg); max-width: 850px; margin: 0 auto; padding: 60px 20px; }
+        nav { margin-bottom: 60px; padding: 15px; display: flex; gap: 10px; background: var(--card-bg); border-radius: 50px; box-shadow: var(--shadow); justify-content: center; }
+        nav a { text-decoration: none; color: var(--text); font-weight: 500; padding: 8px 20px; border-radius: 25px; transition: 0.2s; }
+        nav a:hover { background: var(--hover-bg); color: var(--accent); }
+        .active { background: var(--accent) !important; color: white !important; }
+        .quest-container { background: var(--card-bg); padding: 50px; border-radius: 24px; box-shadow: var(--shadow); }
+        h2 { color: var(--accent); margin-top: 0; font-weight: 700; }
+        .placeholder-box { margin-top: 30px; padding: 40px; border: 2px dashed var(--hover-bg); border-radius: 12px; text-align: center; color: #7f8c8d; }
+        #wheel-wrap { position: fixed; top: 16px; right: 4px; z-index: 1000; }
+        #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.18); display: block; }
+        #colorWheel:active { cursor: grabbing; }
+    </style>
+    <script>const _h=localStorage.getItem("amyThemeHue");if(_h){const _r=document.documentElement;_r.style.setProperty("--hue",_h);_r.style.setProperty("--accent","hsl("+_h+",78%,45%)");_r.style.setProperty("--bg","hsl("+_h+",70%,82%)");_r.style.setProperty("--hover-bg","hsl("+_h+",60%,72%)");_r.style.setProperty("--shadow","0 10px 25px hsla("+_h+",70%,40%,0.18)");}</script>
+</head>
+<body>
+    <div id="wheel-wrap">
+        <canvas id="colorWheel" width="104" height="104"></canvas>
+    </div>
+    <nav>
+        <a href="index.html">About</a>
+        <a href="experience.html">Experience</a>
+        <a href="projects.html">Projects</a>
+        <a href="sidequest.html" class="active">Side Quests</a>
+    </nav>
+    <div class="quest-container">
+        <h2>Investment Tracker</h2>
+        <p>A personal tool for monitoring assets, market trends, and portfolio growth.</p>
+        <div class="placeholder-box">
+            <p>Live Dashboard Coming Soon</p>
+        </div>
+    </div>
+    <script>
+        const canvas = document.getElementById('colorWheel');
+        const ctx = canvas.getContext('2d');
+        const S = 104, CX = 52, CY = 52, R = 50;
+        let rot = (parseFloat(localStorage.getItem('amyThemeHue') || '220') / 360) * Math.PI * 2;
+        let dragging = false, lastA = 0, hovering = false, spinRAF = null;
+        const SPIN_SPEED = 0.012;
+        function draw() {
+            ctx.clearRect(0, 0, S, S);
+            for (let i = 0; i < 360; i++) {
+                const a0 = (i / 360) * Math.PI * 2 + rot, a1 = ((i + 1) / 360) * Math.PI * 2 + rot;
+                ctx.beginPath(); ctx.moveTo(CX, CY); ctx.arc(CX, CY, R, a0, a1); ctx.closePath();
+                ctx.fillStyle = `hsl(${i},80%,45%)`; ctx.fill();
+            }
+            ctx.beginPath(); ctx.arc(CX, CY, R * 0.28, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+        }
+        function applyHue(h) {
+            h = ((h % 360) + 360) % 360;
+            const r = document.documentElement;
+            r.style.setProperty('--hue', h);
+            r.style.setProperty('--accent', `hsl(${h},78%,45%)`);
+            r.style.setProperty('--bg', `hsl(${h},70%,82%)`);
+            r.style.setProperty('--hover-bg', `hsl(${h},60%,72%)`);
+            r.style.setProperty('--shadow', `0 10px 25px hsla(${h},70%,40%,0.18)`);
+            localStorage.setItem('amyThemeHue', h);
+        }
+        function spinLoop() {
+            if (!hovering || dragging) { spinRAF = null; return; }
+            rot += SPIN_SPEED; draw(); applyHue((rot / (Math.PI * 2)) * 360);
+            spinRAF = requestAnimationFrame(spinLoop);
+        }
+        canvas.addEventListener('mouseenter', () => { hovering = true; if (!spinRAF) spinRAF = requestAnimationFrame(spinLoop); });
+        canvas.addEventListener('mouseleave', () => { hovering = false; });
+        function getA(e) {
+            const rc = canvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX, cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return Math.atan2(cy - rc.top - rc.height / 2, cx - rc.left - rc.width / 2);
+        }
+        canvas.addEventListener('mousedown', e => { dragging = true; lastA = getA(e); });
+        canvas.addEventListener('touchstart', e => { dragging = true; hovering = false; lastA = getA(e); e.preventDefault(); }, { passive: false });
+        window.addEventListener('mouseup', () => { dragging = false; if (hovering && !spinRAF) spinRAF = requestAnimationFrame(spinLoop); });
+        window.addEventListener('touchend', () => { dragging = false; });
+        function onMove(e) {
+            if (!dragging) return;
+            let a = getA(e), d = a - lastA;
+            if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+            rot += d; lastA = a; draw(); applyHue((rot / (Math.PI * 2)) * 360);
+            if (e.preventDefault) e.preventDefault();
+        }
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('touchmove', onMove, { passive: false });
+        const saved = localStorage.getItem('amyThemeHue');
+        if (saved !== null) applyHue(parseFloat(saved));
+        draw();
+    </script>
+</body>
+</html>
