@@ -3,136 +3,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amy Wang | About</title>
+    <title>Amy Wang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --hue: 220; --c1: hsl(var(--hue),70%,72%); --c2: hsl(var(--hue),80%,60%); --accent: hsl(var(--hue),78%,38%); --text: #1a2535; --glass: rgba(255,255,255,0.30); --glass-border: rgba(255,255,255,0.55); --glass-shadow: 0 8px 32px rgba(0,0,0,0.12); }
-        *, *::before, *::after { box-sizing: border-box; }
-        html, body { min-height: 100%; }
-        body { font-family: 'Gelasio', serif; line-height: 1.8; color: var(--text); margin: 0; padding: 0; background: hsl(var(--hue),60%,88%); position: relative; overflow-x: hidden; }
-        .bg-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
-        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55; }
-        .orb1 { width: 520px; height: 520px; background: hsl(var(--hue),80%,65%); top: -120px; left: -100px; }
-        .orb2 { width: 420px; height: 420px; background: hsl(calc(var(--hue) + 40),75%,70%); bottom: -80px; right: -80px; }
-        .orb3 { width: 300px; height: 300px; background: hsl(calc(var(--hue) - 30),70%,75%); top: 40%; left: 55%; }
-        .orb4 { width: 600px; height: 600px; background: rgba(255,255,255,0.55); top: 50%; left: 50%; transform: translate(-50%,-50%); filter: blur(90px); }
-        .page { position: relative; z-index: 1; max-width: 850px; margin: 0 auto; padding: 60px 20px; }
-        nav { margin-bottom: 60px; padding: 12px 16px; display: flex; gap: 8px; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--glass-border); border-radius: 50px; box-shadow: var(--glass-shadow); justify-content: center; }
-        nav a { text-decoration: none; color: var(--text); font-weight: 500; padding: 8px 20px; border-radius: 25px; transition: 0.2s; }
-        nav a:hover { background: rgba(255,255,255,0.35); }
-        .active { background: var(--accent) !important; color: white !important; }
-        .glass-card { background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: var(--glass-shadow); padding: 50px; transition: transform 0.2s, box-shadow 0.2s; }
-        .glass-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.16); }
-        h1 { font-size: 3.5rem; margin: 0 0 15px 0; color: var(--accent); font-weight: 700; letter-spacing: -1px; }
-        .bio { font-size: 1.25rem; margin-bottom: 30px; }
-        .contact-list { list-style: none; padding: 0; display: flex; gap: 20px; }
-        .link { color: var(--accent); text-decoration: none; font-weight: 600; padding: 10px 20px; border: 2px solid var(--accent); border-radius: 12px; transition: 0.3s; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); }
-        .link:hover { background: var(--accent); color: white; }
-        strong { color: var(--accent); }
-        #wheel-wrap { position: fixed; top: 16px; right: 4px; z-index: 1000; }
-        #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.18); display: block; }
-        #colorWheel:active { cursor: grabbing; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; width: 100%; background: #fff; overflow: hidden; font-family: 'Gelasio', serif; }
+        #btn-wrap { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; transition: opacity 0.35s; }
+        #crack-btn { font-family: 'Gelasio', serif; font-size: 0.95rem; font-weight: 400; letter-spacing: 0.2em; color: rgba(0,0,0,0.5); background: transparent; border: 1px solid rgba(0,0,0,0.15); border-radius: 50px; padding: 14px 38px; cursor: pointer; transition: color 0.2s, border-color 0.2s, transform 0.2s; }
+        #crack-btn:hover { color: rgba(0,0,0,0.8); border-color: rgba(0,0,0,0.3); transform: scale(1.04); }
+        canvas { position: fixed; inset: 0; z-index: 1; }
     </style>
-    <script>
-        const _h=localStorage.getItem("amyThemeHue");
-        if(_h){const _r=document.documentElement;_r.style.setProperty("--hue",_h);_r.style.setProperty("--accent","hsl("+_h+",78%,38%)");}
-    </script>
 </head>
 <body>
-    <div class="bg-wrap">
-        <div class="orb orb1"></div>
-        <div class="orb orb2"></div>
-        <div class="orb orb3"></div>
-        <div class="orb orb4"></div>
-    </div>
-    <div id="wheel-wrap">
-        <canvas id="colorWheel" width="104" height="104"></canvas>
-    </div>
-    <div class="page">
-        <nav>
-            <a href="index.html" class="active">About</a>
-            <a href="experience.html">Experience</a>
-            <a href="projects.html">Projects</a>
-            <a href="sidequest.html">Side Quests</a>
-        </nav>
-        <div class="glass-card">
-            <h1>Amy Wang</h1>
-            <p class="bio">Third year student double majoring in <strong>Biology and Computer Science</strong> @ the University of Alberta.</p>
-            <ul class="contact-list">
-                <li><a class="link" href="https://www.linkedin.com/in/amy-wang-8161652a2/">LinkedIn</a></li>
-                <li><a class="link" href="https://github.com/amyxwang">GitHub</a></li>
-            </ul>
-        </div>
-    </div>
+    <div id="btn-wrap"><button id="crack-btn">click to crack</button></div>
+    <canvas id="c"></canvas>
     <script>
-        const canvas = document.getElementById('colorWheel');
+        const canvas = document.getElementById('c');
         const ctx = canvas.getContext('2d');
-        const S = 104, CX = 52, CY = 52, R = 50;
-        let rot = (parseFloat(localStorage.getItem('amyThemeHue') || '220') / 360) * Math.PI * 2;
-        let dragging = false, lastA = 0, hovering = false, spinRAF = null;
-        const SPIN_SPEED = 0.012;
-        function draw() {
-            ctx.clearRect(0, 0, S, S);
-            for (let i = 0; i < 360; i++) {
-                const a0=(i/360)*Math.PI*2+rot, a1=((i+1)/360)*Math.PI*2+rot;
-                ctx.beginPath(); ctx.moveTo(CX,CY); ctx.arc(CX,CY,R,a0,a1); ctx.closePath();
-                ctx.fillStyle=`hsl(${i},80%,45%)`; ctx.fill();
+        let W, H;
+        function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function randRange(a, b) { return a + Math.random() * (b - a); }
+        function easeOut(t, p) { return 1 - Math.pow(1 - t, p); }
+        function easeIn(t, p) { return Math.pow(t, p); }
+        function lerp(a, b, t) { return a + (b - a) * t; }
+
+        function getNamePoints() {
+            const off = document.createElement('canvas');
+            off.width = W; off.height = H;
+            const octx = off.getContext('2d');
+            const fs = Math.min(W * 0.14, 120);
+            octx.font = `600 ${fs}px Gelasio, serif`;
+            octx.fillStyle = '#000';
+            octx.textAlign = 'center';
+            octx.textBaseline = 'middle';
+            octx.fillText('Amy Wang', W / 2, H / 2);
+            const data = octx.getImageData(0, 0, W, H).data;
+            const pts = [];
+            const step = 2;
+            for (let y = 0; y < H; y += step)
+                for (let x = 0; x < W; x += step)
+                    if (data[(y * W + x) * 4 + 3] > 120) pts.push({ x, y });
+            return pts;
+        }
+
+        function buildParticles(ox, oy, namePts) {
+            const shuffled = namePts.slice().sort(() => Math.random() - 0.5);
+            const count = Math.min(shuffled.length, 1400);
+            const corners = [{ x:0,y:0 },{ x:W,y:0 },{ x:0,y:H },{ x:W,y:H }];
+            return shuffled.slice(0, count).map(target => {
+                const corner = corners[Math.floor(Math.random() * 4)];
+                return { ox, oy, tx: target.x, ty: target.y, cx: corner.x, cy: corner.y,
+                    hue: Math.round(randRange(0, 360)), size: randRange(1.5, 3),
+                    delay: randRange(0, 0.45), shootDelay: randRange(0, 0.3) };
+            });
+        }
+
+        function drawParticles(particles, phase, phaseT) {
+            ctx.clearRect(0, 0, W, H);
+            for (const p of particles) {
+                let x, y, alpha;
+                if (phase === 'form') {
+                    const pt = Math.max(0, (phaseT - p.delay) / (1 - p.delay));
+                    const t = easeOut(Math.min(pt, 1), 3);
+                    x = lerp(p.ox, p.tx, t); y = lerp(p.oy, p.ty, t);
+                    alpha = Math.min(pt * 3, 1);
+                } else {
+                    const pt = Math.max(0, (phaseT - p.shootDelay) / (1 - p.shootDelay));
+                    const t = easeIn(Math.min(pt, 1), 2);
+                    x = lerp(p.tx, p.cx, t); y = lerp(p.ty, p.cy, t);
+                    alpha = Math.max(0, 1 - easeIn(Math.min(pt, 1), 1.5));
+                }
+                if (alpha <= 0) continue;
+                ctx.beginPath();
+                ctx.arc(x, y, p.size * alpha, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${p.hue},60%,55%,${alpha * 0.75})`;
+                ctx.fill();
             }
-            ctx.beginPath(); ctx.arc(CX,CY,R*0.28,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
         }
-        function applyHue(h) {
-            h=((h%360)+360)%360;
-            const r=document.documentElement;
-            r.style.setProperty('--hue',h);
-            r.style.setProperty('--accent',`hsl(${h},78%,38%)`);
-            localStorage.setItem('amyThemeHue',h);
-        }
-        function spinLoop() {
-            if(!hovering||dragging){spinRAF=null;return;}
-            rot+=SPIN_SPEED; draw(); applyHue((rot/(Math.PI*2))*360);
-            spinRAF=requestAnimationFrame(spinLoop);
-        }
-        canvas.addEventListener('mouseenter',()=>{hovering=true;if(!spinRAF)spinRAF=requestAnimationFrame(spinLoop);});
-        canvas.addEventListener('mouseleave',()=>{hovering=false;});
-        function getA(e){const rc=canvas.getBoundingClientRect();const cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return Math.atan2(cy-rc.top-rc.height/2,cx-rc.left-rc.width/2);}
-        canvas.addEventListener('mousedown',e=>{dragging=true;lastA=getA(e);});
-        canvas.addEventListener('touchstart',e=>{dragging=true;hovering=false;lastA=getA(e);e.preventDefault();},{passive:false});
-        window.addEventListener('mouseup',()=>{dragging=false;if(hovering&&!spinRAF)spinRAF=requestAnimationFrame(spinLoop);});
-        window.addEventListener('touchend',()=>{dragging=false;});
-        function onMove(e){if(!dragging)return;let a=getA(e),d=a-lastA;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;rot+=d;lastA=a;draw();applyHue((rot/(Math.PI*2))*360);if(e.preventDefault)e.preventDefault();}
-        window.addEventListener('mousemove',onMove);
-        window.addEventListener('touchmove',onMove,{passive:false});
-        const saved=localStorage.getItem('amyThemeHue');
-        if(saved!==null)applyHue(parseFloat(saved));
-        draw();
-    </script>
-    <script>
-        (function() {
-            if (!document.referrer.includes('landing.html') && sessionStorage.getItem('fromLanding') !== '1') return;
-            sessionStorage.removeItem('fromLanding');
 
-            const W = window.innerWidth, H = window.innerHeight;
-            const maxR = Math.ceil(Math.sqrt(W * W + H * H) * 1.1);
+        const btnWrap = document.getElementById('btn-wrap');
+        const btn = document.getElementById('crack-btn');
+        let namePts = null;
+        document.fonts.load('600 80px Gelasio').then(() => { namePts = getNamePoints(); });
 
-            const overlay = document.createElement('div');
-            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;pointer-events:none;';
-            document.body.appendChild(overlay);
+        btn.addEventListener('click', function(e) {
+            const ox = e.clientX, oy = e.clientY;
+            btnWrap.style.opacity = '0';
+            btnWrap.style.pointerEvents = 'none';
+            document.fonts.ready.then(() => {
+                const pts = namePts || getNamePoints();
+                const particles = buildParticles(ox, oy, pts);
+                const formDur = 1200, holdDur = 800, formStart = performance.now();
+                function formFrame(now) {
+                    const t = Math.min((now - formStart) / formDur, 1);
+                    drawParticles(particles, 'form', t);
+                    if (t < 1) requestAnimationFrame(formFrame);
+                    else setTimeout(() => shoot(particles), holdDur);
+                }
+                requestAnimationFrame(formFrame);
+            });
+        });
 
-            const dur = 1100;
-            const start = performance.now();
-
+        function shoot(particles) {
+            const bubbles = particles.map(p => {
+                const angle = randRange(0, Math.PI * 2), speed = randRange(200, 700);
+                return { x: p.tx, y: p.ty, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+                    gravity: randRange(80, 180), hue: p.hue, size: p.size, startT: randRange(0, 0.2) };
+            });
+            const shootDur = 1100, shootStart = performance.now();
             function frame(now) {
-                const t = Math.min((now - start) / dur, 1);
-                const ease = 1 - Math.pow(1 - t, 2.8);
-                const r = Math.ceil(maxR * ease);
-                overlay.style.clipPath = `circle(${maxR - r}px at ${W}px 0px)`;
+                const t = Math.min((now - shootStart) / shootDur, 1);
+                ctx.clearRect(0, 0, W, H);
+                for (const b of bubbles) {
+                    const lt = Math.max(0, (t - b.startT) / (1 - b.startT));
+                    if (lt <= 0) continue;
+                    const alpha = Math.max(0, 1 - Math.pow(lt, 1.8));
+                    if (alpha <= 0) continue;
+                    const elapsed = lt * shootDur / 1000;
+                    const x = b.x + b.vx * elapsed;
+                    const y = b.y + b.vy * elapsed + 0.5 * b.gravity * elapsed * elapsed;
+                    const r = b.size * (1 + lt * 1.5);
+                    ctx.beginPath();
+                    ctx.arc(x, y, r, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${b.hue},55%,58%,${alpha * 0.7})`;
+                    ctx.fill();
+                }
                 if (t < 1) requestAnimationFrame(frame);
-                else overlay.remove();
+                else { sessionStorage.setItem('fromLanding','1'); window.location.href = 'about.html'; }
             }
             requestAnimationFrame(frame);
-        })();
+        }
     </script>
 </body>
 </html>
