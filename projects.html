@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -31,14 +32,26 @@
         .date { font-size: 0.8rem; color: #556; font-style: italic; white-space: nowrap; margin-left: 16px; padding-top: 4px; }
         .link { color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--accent); transition: 0.3s; }
         .link:hover { background: var(--accent); color: white; padding: 2px 5px; border-radius: 4px; }
-        #wheel-wrap { position: fixed; top: 16px; right: 4px; z-index: 1000; }
+        #wheel-wrap { position: fixed; top: 12px; right: 4px; z-index: 1000; }
         #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.18); display: block; }
         #colorWheel:active { cursor: grabbing; }
-    </style>
-    <script>
-        const _h=localStorage.getItem("amyThemeHue");
-        if(_h){const _r=document.documentElement;_r.style.setProperty("--hue",_h);_r.style.setProperty("--accent","hsl("+_h+",78%,38%)");}
-    </script>
+
+```
+    @media (max-width: 600px) {
+        .page { padding: 20px 14px; }
+        nav { padding: 10px; gap: 4px; flex-wrap: wrap; border-radius: 20px; margin-bottom: 30px; }
+        nav a { padding: 6px 12px; font-size: 0.82rem; }
+        .project { padding: 22px 18px; }
+        .project-header { flex-direction: column; gap: 2px; }
+        .date { margin-left: 0; padding-top: 0; }
+    }
+</style>
+<script>
+    const _h=localStorage.getItem("amyThemeHue");
+    if(_h){const _r=document.documentElement;_r.style.setProperty("--hue",_h);_r.style.setProperty("--accent","hsl("+_h+",78%,38%)");}
+</script>
+```
+
 </head>
 <body>
     <div class="bg-wrap">
@@ -110,87 +123,73 @@
         const saved=localStorage.getItem('amyThemeHue');if(saved!==null)applyHue(parseFloat(saved));draw();
     </script>
 
+```
+<script>
+    (function() {
+        // Show glass spinner immediately on page load
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;pointer-events:all;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(255,255,255,0.15);opacity:1;transition:opacity 0.5s ease;';
+        document.body.appendChild(overlay);
 
+        const cv = document.createElement('canvas');
+        cv.width = 80; cv.height = 80;
+        cv.style.cssText = 'width:80px;height:80px;';
+        overlay.appendChild(cv);
+        const ctx = cv.getContext('2d');
+        let angle = 0, raf;
 
+        function draw() {
+            ctx.clearRect(0, 0, 80, 80);
+            ctx.beginPath();
+            ctx.arc(40, 40, 28, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            const g = ctx.createLinearGradient(
+                40 + Math.cos(angle) * 28, 40 + Math.sin(angle) * 28,
+                40 + Math.cos(angle + Math.PI) * 28, 40 + Math.sin(angle + Math.PI) * 28
+            );
+            g.addColorStop(0, 'rgba(255,255,255,0.05)');
+            g.addColorStop(0.5, 'rgba(255,255,255,0.9)');
+            g.addColorStop(1, 'rgba(255,255,255,0.05)');
+            ctx.beginPath();
+            ctx.arc(40, 40, 28, angle, angle + Math.PI * 1.4);
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            const tx = 40 + Math.cos(angle) * 28;
+            const ty = 40 + Math.sin(angle) * 28;
+            ctx.beginPath();
+            ctx.arc(tx, ty, 3, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,0.95)';
+            ctx.fill();
+            angle += 0.06;
+            raf = requestAnimationFrame(draw);
+        }
+        draw();
 
+        function hide() {
+            cancelAnimationFrame(raf);
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.remove(), 500);
+        }
 
-    <script>
-        (function() {
-            function showLoader(onDone) {
-                const W = window.innerWidth, H = window.innerHeight;
-                const overlay = document.createElement('div');
-                overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;pointer-events:all;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(255,255,255,0.15);opacity:0;transition:opacity 0.5s ease;';
-                document.body.appendChild(overlay);
-                requestAnimationFrame(() => { overlay.style.opacity = '1'; });
+        // Hide once page is fully loaded
+        window.addEventListener('load', () => setTimeout(hide, 300));
 
-                const cv = document.createElement('canvas');
-                cv.width = 80; cv.height = 80;
-                cv.style.cssText = 'width:80px;height:80px;';
-                overlay.appendChild(cv);
-                const ctx = cv.getContext('2d');
-                const cx = 40, cy = 40, R = 28;
-                let angle = 0, raf;
-
-                function draw() {
-                    ctx.clearRect(0, 0, 80, 80);
-                    // Glass ring background
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-                    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-                    ctx.lineWidth = 4;
-                    ctx.stroke();
-
-                    // Spinning arc
-                    const g = ctx.createLinearGradient(
-                        cx + Math.cos(angle) * R, cy + Math.sin(angle) * R,
-                        cx + Math.cos(angle + Math.PI) * R, cy + Math.sin(angle + Math.PI) * R
-                    );
-                    g.addColorStop(0, 'rgba(255,255,255,0.05)');
-                    g.addColorStop(0.5, 'rgba(255,255,255,0.9)');
-                    g.addColorStop(1, 'rgba(255,255,255,0.05)');
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, R, angle, angle + Math.PI * 1.4);
-                    ctx.strokeStyle = g;
-                    ctx.lineWidth = 4;
-                    ctx.lineCap = 'round';
-                    ctx.stroke();
-
-                    // Glass highlight dot at tip
-                    const tipX = cx + Math.cos(angle) * R;
-                    const tipY = cy + Math.sin(angle) * R;
-                    ctx.beginPath();
-                    ctx.arc(tipX, tipY, 3, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(255,255,255,0.95)';
-                    ctx.fill();
-
-                    angle += 0.06;
-                    raf = requestAnimationFrame(draw);
-                }
-                draw();
-
-                return function hide() {
-                    cancelAnimationFrame(raf);
-                    overlay.style.transition = 'opacity 0.5s ease';
-                    overlay.style.opacity = '0';
-                    setTimeout(() => { overlay.remove(); if (onDone) onDone(); }, 500);
-                };
-            }
-
-            // Nav click — show loader, navigate after min 600ms
-            document.querySelectorAll('nav a:not(.active)').forEach(link => {
-                link.addEventListener('click', function(e) {
-                    const href = this.getAttribute('href');
-                    if (!href) return;
-                    e.preventDefault();
-                    let navigated = false;
-                    const hide = showLoader(() => {
-                        window.location.href = href;
-                    });
-                    setTimeout(() => { hide(); }, 1000);
-                });
+        // Nav clicks — just navigate directly, spinner on next page handles it
+        document.querySelectorAll('nav a:not(.active)').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (!href) return;
+                e.preventDefault();
+                window.location.href = href;
             });
-        })();
-    </script>
+        });
+    })();
+</script>
+```
 
 </body>
 </html>
