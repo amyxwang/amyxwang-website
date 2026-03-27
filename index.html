@@ -98,14 +98,26 @@
     const btnWrap = document.getElementById('btn-wrap');
     const btn = document.getElementById('crack-btn');
     let namePts = null;
-    document.fonts.load('600 80px Gelasio').then(() => { namePts = getNamePoints(); });
+    // Try loading font multiple ways for reliability
+    Promise.all([
+        document.fonts.load('600 80px Gelasio'),
+        document.fonts.load('600 120px Gelasio'),
+        document.fonts.ready
+    ]).then(() => {
+        setTimeout(() => { namePts = getNamePoints(); }, 100);
+    });
 
     btn.addEventListener('click', function(e) {
         const ox = e.clientX, oy = e.clientY;
         btnWrap.style.opacity = '0';
         btnWrap.style.pointerEvents = 'none';
-        document.fonts.ready.then(() => {
-            const pts = namePts || getNamePoints();
+        function go() {
+            const pts = namePts && namePts.length > 100 ? namePts : getNamePoints();
+            if (!pts || pts.length < 10) {
+                // Font not ready yet, retry
+                setTimeout(go, 100);
+                return;
+            }
             const particles = buildParticles(ox, oy, pts);
             const formDur = 900, holdDur = 800, formStart = performance.now();
             function formFrame(now) {
@@ -115,7 +127,8 @@
                 else setTimeout(() => shoot(particles), holdDur);
             }
             requestAnimationFrame(formFrame);
-        });
+        }
+        go();
     });
 
     function shoot(particles) {
