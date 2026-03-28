@@ -143,5 +143,51 @@
             document.addEventListener('mousemove',e=>{violin.style.left=e.clientX+'px';violin.style.top=e.clientY+'px';});
         })();
     </script>
+
+    <div id="music-tab" onclick="this.classList.toggle('open')" title="Now Playing">
+        <span id="music-tab-label">♪</span>
+        <div id="music-panel" onclick="event.stopPropagation()">
+            <iframe style="border-radius:12px;display:block;" src="https://open.spotify.com/embed/track/7yNf9YjeO5JXUE3JEBgnYc?utm_source=generator&theme=0&autoplay=1" width="260" height="80" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        </div>
+    </div>
+    <style>
+        #music-tab {
+            position: fixed;
+            right: 0;
+            bottom: 80px;
+            z-index: 9999;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        #music-tab-label {
+            background: var(--accent, #3b6fd4);
+            color: white;
+            font-size: 1.1rem;
+            padding: 10px 8px 10px 10px;
+            border-radius: 12px 0 0 12px;
+            box-shadow: -2px 2px 12px rgba(0,0,0,0.15);
+            writing-mode: vertical-rl;
+            letter-spacing: 2px;
+            user-select: none;
+            transition: padding 0.3s;
+        }
+        #music-panel {
+            width: 0;
+            overflow: hidden;
+            transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 12px 0 0 12px;
+            box-shadow: -4px 4px 24px rgba(0,0,0,0.12);
+        }
+        #music-tab.open #music-panel {
+            width: 268px;
+        }
+        #music-tab.open #music-tab-label {
+            border-radius: 0;
+        }
+    </style>
 </body>
 </html>
