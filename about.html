@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amy Wang | About</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --hue: 220; --c1: hsl(var(--hue),70%,72%); --c2: hsl(var(--hue),80%,60%); --accent: hsl(var(--hue),78%,38%); --text: #1a2535; --glass: rgba(255,255,255,0.30); --glass-border: rgba(255,255,255,0.55); --glass-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { min-height: 100%; }
+        body { font-family: 'Gelasio', serif; line-height: 1.8; color: var(--text); margin: 0; padding: 0; background: hsl(var(--hue),60%,88%); position: relative; overflow-x: hidden; }
+        .bg-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.55; }
+        .orb1 { width: 520px; height: 520px; background: hsl(var(--hue),80%,65%); top: -120px; left: -100px; }
+        .orb2 { width: 420px; height: 420px; background: hsl(calc(var(--hue) + 40),75%,70%); bottom: -80px; right: -80px; }
+        .orb3 { width: 300px; height: 300px; background: hsl(calc(var(--hue) - 30),70%,75%); top: 40%; left: 55%; }
+        .orb4 { width: 600px; height: 600px; background: rgba(255,255,255,0.55); top: 50%; left: 50%; transform: translate(-50%,-50%); filter: blur(90px); }
+        .page { position: relative; z-index: 1; max-width: 850px; margin: 0 auto; padding: 60px 20px; }
+        nav { margin-bottom: 60px; padding: 12px 16px; display: flex; gap: 8px; background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--glass-border); border-radius: 50px; box-shadow: var(--glass-shadow); justify-content: center; }
+        nav a { text-decoration: none; color: var(--text); font-weight: 500; padding: 8px 20px; border-radius: 25px; transition: all 0.25s; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 4px rgba(0,0,0,0.06); }
+        nav a:hover { background: rgba(255,255,255,0.45); box-shadow: inset 0 1px 1px rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.08); }
+        .active { background: var(--accent) !important; color: white !important; border: 1px solid rgba(255,255,255,0.4) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.1), 0 2px 12px rgba(0,0,0,0.15) !important; backdrop-filter: blur(12px) !important; -webkit-backdrop-filter: blur(12px) !important; }
+        .glass-card { background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 24px; box-shadow: var(--glass-shadow); padding: 50px; transition: transform 0.2s, box-shadow 0.2s; }
+        .glass-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.16); }
+        h1 { font-size: 3.5rem; margin: 0 0 15px 0; color: var(--accent); font-weight: 700; letter-spacing: -1px; }
+        .bio { font-size: 1.25rem; margin-bottom: 30px; }
+        .contact-list { list-style: none; padding: 0; display: flex; gap: 20px; }
+        .link { color: var(--accent); text-decoration: none; font-weight: 600; padding: 10px 20px; border: 2px solid var(--accent); border-radius: 12px; transition: 0.3s; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); }
+        .link:hover { background: var(--accent); color: white; }
+        strong { color: var(--accent); }
+        #wheel-wrap { position: fixed; top: 12px; right: 4px; z-index: 1000; }
+        #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.18); display: block; }
+        #colorWheel:active { cursor: grabbing; }
+        .music-note { position: fixed; pointer-events: none; z-index: 999998; font-size: 16px; animation: floatNote 1.2s ease-out forwards; user-select: none; }
+        @keyframes floatNote { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-70px) scale(0.5); } }
+        * { cursor: none !important; }
+        #violin-cursor { position: fixed; pointer-events: none; z-index: 999999; width: 16px; height: 16px; transform: translate(-50%, -50%) rotate(-45deg); }
+        @media (max-width: 600px) {
+            .page { padding: 20px 14px; }
+            nav { padding: 10px; gap: 4px; flex-wrap: wrap; border-radius: 20px; margin-bottom: 30px; }
+            nav a { padding: 6px 12px; font-size: 0.82rem; }
+            .glass-card { padding: 28px 20px; }
+            h1 { font-size: 2.2rem; }
+            .contact-list { flex-direction: column; gap: 10px; }
+        }
+    </style>
+    <script>
+        const _h=localStorage.getItem("amyThemeHue");
+        if(_h){const _r=document.documentElement;_r.style.setProperty("--hue",_h);_r.style.setProperty("--accent","hsl("+_h+",78%,38%)");}
+    </script>
+</head>
+<body>
+    <div class="bg-wrap">
+        <div class="orb orb1"></div>
+        <div class="orb orb2"></div>
+        <div class="orb orb3"></div>
+        <div class="orb orb4"></div>
+    </div>
+    <div id="wheel-wrap">
+        <canvas id="colorWheel" width="104" height="104"></canvas>
+    </div>
+    <div class="page">
+        <nav>
+            <a href="about.html" class="active">About</a>
+            <a href="experience.html">Experience</a>
+            <a href="projects.html">Projects</a>
+            <a href="sidequest.html">Side Quests</a>
+        </nav>
+        <div class="glass-card">
+            <h1>Amy Wang</h1>
+            <p class="bio">Third year student double majoring in <strong>Biology and Computer Science</strong> @ the University of Alberta.</p>
+            <ul class="contact-list">
+                <li><a class="link" href="https://www.linkedin.com/in/amy-wang-8161652a2/">LinkedIn</a></li>
+                <li><a class="link" href="https://github.com/amyxwang">GitHub</a></li>
+            </ul>
+        </div>
+        <div class="glass-card" style="margin-top:24px;">
+            <h2 style="color:var(--accent);font-size:0.8rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin:0 0 20px 0;">Website Inspiration</h2>
+            <div style="display:flex;flex-direction:column;gap:18px;">
+                <div style="display:flex;gap:16px;align-items:flex-start;">
+                    <span style="font-size:1.4rem;line-height:1;margin-top:3px;">🎨</span>
+                    <div>
+                        <p style="font-weight:600;color:var(--accent);margin:0 0 2px 0;font-size:0.95rem;">Colours</p>
+                        <p style="margin:0;font-size:0.95rem;line-height:1.7;">I love when movies or shows use pretty colours. People build their websites without any personality now but I want to have fun with it!</p>
+                    </div>
+                </div>
+                <div style="display:flex;gap:16px;align-items:flex-start;">
+                    <span style="font-size:1.4rem;line-height:1;margin-top:3px;">🎵</span>
+                    <div>
+                        <p style="font-weight:600;color:var(--accent);margin:0 0 2px 0;font-size:0.95rem;">Music</p>
+                        <p style="margin:0;font-size:0.95rem;line-height:1.7;">I want people to come onto my website and be inside of my brain. My favourite song is always on repeat.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const canvas = document.getElementById('colorWheel');
+        const ctx = canvas.getContext('2d');
+        const S = 104, CX = 52, CY = 52, R = 50;
+        let rot = (parseFloat(localStorage.getItem('amyThemeHue') || '220') / 360) * Math.PI * 2;
+        let dragging = false, lastA = 0, hovering = false, spinRAF = null;
+        const SPIN_SPEED = 0.012;
+        function draw() {
+            ctx.clearRect(0, 0, S, S);
+            for (let i = 0; i < 360; i++) {
+                const a0=(i/360)*Math.PI*2+rot, a1=((i+1)/360)*Math.PI*2+rot;
+                ctx.beginPath(); ctx.moveTo(CX,CY); ctx.arc(CX,CY,R,a0,a1); ctx.closePath();
+                ctx.fillStyle=`hsl(${i},80%,45%)`; ctx.fill();
+            }
+            ctx.beginPath(); ctx.arc(CX,CY,R*0.28,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+        }
+        function applyHue(h) {
+            h=((h%360)+360)%360;
+            const r=document.documentElement;
+            r.style.setProperty('--hue',h);
+            r.style.setProperty('--accent',`hsl(${h},78%,38%)`);
+            localStorage.setItem('amyThemeHue',h);
+        }
+        let lastNoteTime=0;
+        function spawnWheelNote(){const rc=canvas.getBoundingClientRect();const note=document.createElement('div');note.className='music-note';const ns=['♩','♪','♫','♬'];note.textContent=ns[Math.floor(Math.random()*ns.length)];const h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hue'))||220;note.style.color='hsla('+h+',80%,55%,0.9)';note.style.left=(rc.left+rc.width/2+(Math.random()*16-8))+'px';note.style.top=(rc.top-4)+'px';note.style.fontSize=(11+Math.random()*7)+'px';document.body.appendChild(note);setTimeout(()=>note.remove(),1200);}
+        function spinLoop() {
+            if(!hovering||dragging){spinRAF=null;return;}
+            rot+=SPIN_SPEED; draw(); applyHue((rot/(Math.PI*2))*360);
+            const n=Date.now();if(n-lastNoteTime>200){spawnWheelNote();lastNoteTime=n;}
+            spinRAF=requestAnimationFrame(spinLoop);
+        }
+        canvas.addEventListener('mouseenter',()=>{hovering=true;if(!spinRAF)spinRAF=requestAnimationFrame(spinLoop);});
+        canvas.addEventListener('mouseleave',()=>{hovering=false;});
+        function getA(e){const rc=canvas.getBoundingClientRect();const cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return Math.atan2(cy-rc.top-rc.height/2,cx-rc.left-rc.width/2);}
+        canvas.addEventListener('mousedown',e=>{dragging=true;lastA=getA(e);});
+        canvas.addEventListener('touchstart',e=>{dragging=true;hovering=false;lastA=getA(e);e.preventDefault();},{passive:false});
+        window.addEventListener('mouseup',()=>{dragging=false;if(hovering&&!spinRAF)spinRAF=requestAnimationFrame(spinLoop);});
+        window.addEventListener('touchend',()=>{dragging=false;});
+        function onMove(e){if(!dragging)return;let a=getA(e),d=a-lastA;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;rot+=d;lastA=a;draw();applyHue((rot/(Math.PI*2))*360);if(e.preventDefault)e.preventDefault();}
+        window.addEventListener('mousemove',onMove);
+        window.addEventListener('touchmove',onMove,{passive:false});
+        const saved=localStorage.getItem('amyThemeHue');
+        if(saved!==null)applyHue(parseFloat(saved));
+        draw();
+    </script>
+    <script>
+        (function() {
+            if (sessionStorage.getItem('fromLanding') !== '1') return;
+            sessionStorage.removeItem('fromLanding');
+            const W = window.innerWidth, H = window.innerHeight;
+            const maxR = Math.ceil(Math.sqrt(W * W + H * H) * 1.1);
+            const ox = W, oy = 0;
+            const base = document.createElement('div');
+            base.style.cssText = 'position:fixed;inset:0;z-index:99998;background:#fff;pointer-events:none;';
+            document.body.appendChild(base);
+            const overlay = document.createElement('canvas');
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;pointer-events:none;';
+            overlay.width = W; overlay.height = H;
+            document.body.appendChild(overlay);
+            const cx = overlay.getContext('2d');
+            const rippleDur = 800, fadeDur = 900, start = performance.now(), waves = 3;
+            function frame(now) {
+                const elapsed = now - start;
+                const fp = Math.min(elapsed / fadeDur, 1);
+                const fadeEase = 1 - Math.pow(1 - fp, 2.5);
+                const inner = Math.round(maxR * fadeEase * 0.6);
+                const outer = Math.round(maxR * fadeEase);
+                base.style.background = `radial-gradient(circle at ${W}px 0px, transparent ${inner}px, white ${outer}px)`;
+                const p = Math.min(elapsed / rippleDur, 1);
+                cx.clearRect(0, 0, W, H);
+                for (let i = waves - 1; i >= 0; i--) {
+                    const delay = i * 0.18;
+                    const wp = Math.max(0, Math.min((p - delay) / (1 - delay), 1));
+                    const ease = 1 - Math.pow(1 - wp, 2.5);
+                    const alpha = Math.max(0, (1 - Math.pow(wp, 1.6)) * 0.45);
+                    if (alpha <= 0) continue;
+                    cx.beginPath();
+                    cx.arc(ox, oy, maxR * ease * 0.4, 0, Math.PI * 2);
+                    cx.fillStyle = `rgba(255,255,255,${alpha})`;
+                    cx.fill();
+                }
+                if (elapsed < fadeDur) requestAnimationFrame(frame);
+                else { base.remove(); overlay.remove(); }
+            }
+            requestAnimationFrame(frame);
+        })();
+    </script>
+    <script>
+        (function() {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;pointer-events:all;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:rgba(255,255,255,0.15);opacity:1;transition:opacity 0.5s ease;';
+            document.body.appendChild(overlay);
+            const cv = document.createElement('canvas');
+            cv.width = 80; cv.height = 80;
+            cv.style.cssText = 'width:80px;height:80px;';
+            overlay.appendChild(cv);
+            const ctx2 = cv.getContext('2d');
+            let angle = 0, raf;
+            function drawSpinner() {
+                ctx2.clearRect(0, 0, 80, 80);
+                ctx2.beginPath(); ctx2.arc(40, 40, 28, 0, Math.PI * 2);
+                ctx2.strokeStyle = 'rgba(255,255,255,0.2)'; ctx2.lineWidth = 4; ctx2.stroke();
+                const g = ctx2.createLinearGradient(40+Math.cos(angle)*28, 40+Math.sin(angle)*28, 40+Math.cos(angle+Math.PI)*28, 40+Math.sin(angle+Math.PI)*28);
+                g.addColorStop(0, 'rgba(255,255,255,0.05)');
+                g.addColorStop(0.5, 'rgba(255,255,255,0.9)');
+                g.addColorStop(1, 'rgba(255,255,255,0.05)');
+                ctx2.beginPath(); ctx2.arc(40, 40, 28, angle, angle + Math.PI * 1.4);
+                ctx2.strokeStyle = g; ctx2.lineWidth = 4; ctx2.lineCap = 'round'; ctx2.stroke();
+                const tx = 40 + Math.cos(angle) * 28, ty = 40 + Math.sin(angle) * 28;
+                ctx2.beginPath(); ctx2.arc(tx, ty, 3, 0, Math.PI * 2);
+                ctx2.fillStyle = 'rgba(255,255,255,0.95)'; ctx2.fill();
+                angle += 0.06;
+                raf = requestAnimationFrame(drawSpinner);
+            }
+            drawSpinner();
+            function hide() { cancelAnimationFrame(raf); overlay.style.opacity = '0'; setTimeout(() => overlay.remove(), 500); }
+            window.addEventListener('load', () => setTimeout(hide, 300));
+            document.querySelectorAll('nav a:not(.active)').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (!href) return;
+                    e.preventDefault();
+                    window.location.href = href;
+                });
+            });
+        })();
+    </script>
+    <script>
+        (function() {
+            const violin = document.createElement('div');
+            violin.id = 'violin-cursor';
+            violin.style.cssText = 'position:fixed;pointer-events:none;z-index:999999;width:16px;height:16px;transform:translate(-50%,-50%) rotate(-45deg);';
+            document.body.appendChild(violin);
+            function buildDNA(h){const comp=(h+180)%360;const s1='hsla('+comp+',90%,62%,0.95)';const s2='hsla('+((comp+40)%360)+',85%,65%,0.95)';const conn='rgba(255,255,255,0.5)';return '<svg viewBox="0 0 40 80" xmlns="http://www.w3.org/2000/svg">'+'<circle cx="8" cy="6" r="4" fill="'+s1+'"/><circle cx="32" cy="6" r="4" fill="'+s2+'"/><line x1="8" y1="6" x2="32" y2="6" stroke="'+conn+'" stroke-width="1.5"/>'+'<circle cx="8" cy="20" r="4" fill="'+s1+'"/><circle cx="32" cy="20" r="4" fill="'+s2+'"/><line x1="8" y1="20" x2="32" y2="20" stroke="'+conn+'" stroke-width="1.5"/>'+'<circle cx="16" cy="34" r="4" fill="'+s1+'"/><circle cx="24" cy="34" r="4" fill="'+s2+'"/><line x1="16" y1="34" x2="24" y2="34" stroke="'+conn+'" stroke-width="1.5"/>'+'<circle cx="16" cy="48" r="4" fill="'+s1+'"/><circle cx="24" cy="48" r="4" fill="'+s2+'"/><line x1="16" y1="48" x2="24" y2="48" stroke="'+conn+'" stroke-width="1.5"/>'+'<circle cx="8" cy="62" r="4" fill="'+s1+'"/><circle cx="32" cy="62" r="4" fill="'+s2+'"/><line x1="8" y1="62" x2="32" y2="62" stroke="'+conn+'" stroke-width="1.5"/>'+'<circle cx="8" cy="76" r="4" fill="'+s1+'"/><circle cx="32" cy="76" r="4" fill="'+s2+'"/><line x1="8" y1="76" x2="32" y2="76" stroke="'+conn+'" stroke-width="1.5"/>'+'</svg>';}
+            function getHue(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hue'))||220;}
+            violin.innerHTML=buildDNA(getHue());
+            new MutationObserver(()=>{violin.innerHTML=buildDNA(getHue());}).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
+            document.addEventListener('mousemove',e=>{violin.style.left=e.clientX+'px';violin.style.top=e.clientY+'px';});
+        })();
+    </script>
+</body>
+</html>
