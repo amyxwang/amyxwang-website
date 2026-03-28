@@ -299,7 +299,14 @@
                 ctx.fill();
             }
             if (t < 1) requestAnimationFrame(frame);
-            else { sessionStorage.setItem('fromLanding','1'); window.location.href = 'about.html'; }
+            else {
+                // Fade to white before navigating for a seamless transition
+                const flash = document.createElement('div');
+                flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;opacity:0;pointer-events:none;transition:opacity 0.35s ease;';
+                document.body.appendChild(flash);
+                requestAnimationFrame(() => { flash.style.opacity = '1'; });
+                setTimeout(() => { sessionStorage.setItem('fromLanding','1'); window.location.href = 'about.html'; }, 380);
+            }
         }
         requestAnimationFrame(frame);
     }
