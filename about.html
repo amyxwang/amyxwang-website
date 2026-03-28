@@ -291,10 +291,10 @@
             document.getElementById('music-progress-wrap').addEventListener('click',seekMusic);
             document.getElementById('music-toggle').addEventListener('click',toggleMusic);
             document.getElementById('music-play').addEventListener('click',playPause);
-            function toggleMusic(){tab.classList.toggle('open');if(tab.classList.contains('open')&&audio.paused){audio.play();playBtn.textContent='⏸';spawnNotes();}}
+            function toggleMusic(){tab.classList.toggle('open');if(tab.classList.contains('open')){audio.play().then(()=>{playBtn.textContent='⏸';spawnNotes();}).catch(()=>{});}else{audio.pause();playBtn.textContent='▶';}}
             const noteChars=['♩','♪','♫','♬','✦','★'];
             function spawnNotes(){const rect=document.getElementById('music-toggle').getBoundingClientRect();for(let i=0;i<5;i++){setTimeout(()=>{const n=document.createElement('div');n.className='spark-note';n.textContent=noteChars[Math.floor(Math.random()*noteChars.length)];const hue=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hue'))||220;n.style.color='hsla('+(hue+Math.random()*80-40)+',85%,65%,0.95)';n.style.left=(rect.left+Math.random()*40-20)+'px';n.style.top=(rect.top-5)+'px';document.body.appendChild(n);setTimeout(()=>n.remove(),1200);},i*120);}}
-            window.addEventListener('load',()=>{audio.play().catch(()=>{});});
+            window.addEventListener('load',()=>{});
         })();
     </script>
 </body>
