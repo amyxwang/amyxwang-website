@@ -27,7 +27,7 @@
         .glass-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.16); }
         h2 { color: var(--accent); margin-top: 0; font-weight: 700; }
         .placeholder-box { margin-top: 30px; padding: 40px; border: 2px dashed rgba(255,255,255,0.5); border-radius: 12px; text-align: center; color: #556; background: rgba(255,255,255,0.15); }
-        #wheel-wrap { position: fixed; top: 12px; right: 4px; z-index: 1000; }
+        #wheel-wrap { position: fixed; bottom: 12px; right: 4px; z-index: 1000; }
         #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.18); display: block; }
         #colorWheel:active { cursor: grabbing; }
         .music-note { position: fixed; pointer-events: none; z-index: 999998; font-size: 16px; animation: floatNote 1.2s ease-out forwards; user-select: none; }
@@ -48,7 +48,7 @@
         * { cursor: none !important; }
         #violin-cursor { position: fixed; pointer-events: none; z-index: 999999; width: 16px; height: 16px; transform: translate(-50%, -50%) rotate(-45deg); }
         @media (max-width: 600px) {
-            #wheel-wrap { top: auto; bottom: 12px; right: 4px; }
+            #wheel-wrap { bottom: 12px; right: 4px; }
             .page { padding: 20px 14px; }
             nav { padding: 10px; gap: 4px; flex-wrap: wrap; border-radius: 20px; margin-bottom: 30px; }
             nav a { padding: 6px 12px; font-size: 0.82rem; }
@@ -251,7 +251,5 @@
             window.addEventListener('load',()=>{audio.play().catch(()=>{});});
         })();
     </script>
-</body>
-</html>tyle>
 </body>
 </html>

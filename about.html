@@ -31,7 +31,7 @@
         .link { color: var(--accent); text-decoration: none; font-weight: 600; padding: 10px 20px; border: 2px solid var(--accent); border-radius: 12px; transition: 0.3s; background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); }
         .link:hover { background: var(--accent); color: white; }
         strong { color: var(--accent); }
-        #wheel-wrap { position: fixed; top: 12px; right: 4px; z-index: 1000; }
+        #wheel-wrap { position: fixed; bottom: 12px; right: 4px; z-index: 1000; }
         #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.18); display: block; }
         #colorWheel:active { cursor: grabbing; }
         .music-note { position: fixed; pointer-events: none; z-index: 999998; font-size: 16px; animation: floatNote 1.2s ease-out forwards; user-select: none; }
@@ -39,7 +39,7 @@
         * { cursor: none !important; }
         #violin-cursor { position: fixed; pointer-events: none; z-index: 999999; width: 16px; height: 16px; transform: translate(-50%, -50%) rotate(-45deg); }
         @media (max-width: 600px) {
-            #wheel-wrap { top: auto; bottom: 12px; right: 4px; }
+            #wheel-wrap { bottom: 12px; right: 4px; }
             .page { padding: 20px 14px; }
             nav { padding: 10px; gap: 4px; flex-wrap: wrap; border-radius: 20px; margin-bottom: 30px; }
             nav a { padding: 6px 12px; font-size: 0.82rem; }
