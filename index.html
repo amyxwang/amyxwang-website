@@ -9,133 +9,440 @@
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { height: 100%; width: 100%; background: #fff; overflow: hidden; font-family: 'Gelasio', serif; }
+        html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Gelasio', serif; }
+        body { background: #fff; }
+        canvas#bg { position: fixed; inset: 0; z-index: 0; }
         #btn-wrap { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; transition: opacity 0.35s; }
-        #crack-btn { font-family: 'Gelasio', serif; font-size: 0.95rem; font-weight: 400; letter-spacing: 0.2em; color: rgba(0,0,0,0.5); background: transparent; border: 1px solid rgba(0,0,0,0.15); border-radius: 50px; padding: 14px 38px; cursor: pointer; transition: color 0.2s, border-color 0.2s, transform 0.2s; }
-        #crack-btn:hover { color: rgba(0,0,0,0.8); border-color: rgba(0,0,0,0.3); transform: scale(1.04); }
-        canvas { position: fixed; inset: 0; z-index: 1; }
+        #crack-btn { font-family: 'Gelasio', serif; font-size: 0.95rem; font-weight: 400; letter-spacing: 0.2em; color: rgba(0,0,0,0.45); background: transparent; border: 1px solid rgba(0,0,0,0.12); border-radius: 50px; padding: 14px 38px; cursor: pointer; transition: color 0.2s, border-color 0.2s, transform 0.2s; position: relative; z-index: 1; }
+        #crack-btn:hover { color: rgba(0,0,0,0.75); border-color: rgba(0,0,0,0.25); transform: scale(1.04); }
+        canvas#c { position: fixed; inset: 0; z-index: 5; }
         @media (max-width: 600px) { #crack-btn { font-size: 0.85rem; padding: 12px 28px; } }
     </style>
 </head>
 <body>
+    <canvas id="bg"></canvas>
     <div id="btn-wrap"><button id="crack-btn">Press to Enter</button></div>
+    <canvas id="bg"></canvas>
     <canvas id="c"></canvas>
     <script>
-        const canvas = document.getElementById('c');
-        const ctx = canvas.getContext('2d');
+    // ── Magical background: stars + sparkles + light rays ──
+    (function() {
+        const cv = document.getElementById('bg');
+        const ctx = cv.getContext('2d');
         let W, H;
-        function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+        function resize() {
+            W = cv.width = window.innerWidth;
+            H = cv.height = window.innerHeight;
+        }
         window.addEventListener('resize', resize);
         resize();
-        function randRange(a, b) { return a + Math.random() * (b - a); }
-        function easeOut(t, p) { return 1 - Math.pow(1 - t, p); }
-        function easeIn(t, p) { return Math.pow(t, p); }
-        function lerp(a, b, t) { return a + (b - a) * t; }
-        function getNamePoints() {
-            const off = document.createElement('canvas');
-            off.width = W; off.height = H;
-            const octx = off.getContext('2d');
-            const fs = Math.min(W * 0.14, 120);
-            octx.font = `600 ${fs}px Gelasio, serif`;
-            octx.fillStyle = '#000';
-            octx.textAlign = 'center';
-            octx.textBaseline = 'middle';
-            octx.fillText('Amy Wang', W / 2, H / 2);
-            const data = octx.getImageData(0, 0, W, H).data;
-            const pts = [];
-            const step = 2;
-            for (let y = 0; y < H; y += step)
-                for (let x = 0; x < W; x += step)
-                    if (data[(y * W + x) * 4 + 3] > 120) pts.push({ x, y });
-            return pts;
+
+        // Stars
+        const stars = Array.from({length: 120}, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 0.5 + Math.random() * 1.8,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.008 + Math.random() * 0.025,
+            hue: Math.random() * 360
+        }));
+
+        // Sparkles (4-point star shapes)
+        const sparkles = Array.from({length: 30}, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            size: 4 + Math.random() * 12,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.015 + Math.random() * 0.03,
+            hue: Math.random() * 360,
+            rot: Math.random() * Math.PI
+        }));
+
+        // Floating orbs
+        const orbs = Array.from({length: 6}, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 60 + Math.random() * 120,
+            hue: Math.random() * 360,
+            phase: Math.random() * Math.PI * 2,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3
+        }));
+
+        function drawSparkle(ctx, x, y, size, rot) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.beginPath();
+            for (let i = 0; i < 4; i++) {
+                const a = (i / 4) * Math.PI * 2;
+                const a2 = ((i + 0.5) / 4) * Math.PI * 2;
+                ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size);
+                ctx.lineTo(Math.cos(a2) * size * 0.15, Math.sin(a2) * size * 0.15);
+            }
+            ctx.closePath();
+            ctx.restore();
         }
-        function buildParticles(ox, oy, namePts) {
-            const shuffled = namePts.slice().sort(() => Math.random() - 0.5);
-            const count = Math.min(shuffled.length, 1400);
-            const corners = [{ x:0,y:0 },{ x:W,y:0 },{ x:0,y:H },{ x:W,y:H }];
-            return shuffled.slice(0, count).map(target => {
-                const corner = corners[Math.floor(Math.random() * 4)];
-                return { ox, oy, tx: target.x, ty: target.y, cx: corner.x, cy: corner.y,
-                    hue: Math.round(randRange(0, 360)), size: randRange(1.5, 3),
-                    delay: randRange(0, 0.45), shootDelay: randRange(0, 0.3) };
-            });
-        }
-        function drawParticles(particles, phase, phaseT) {
+
+        let t = 0;
+        function frame() {
+            W = cv.width; H = cv.height;
             ctx.clearRect(0, 0, W, H);
-            for (const p of particles) {
-                let x, y, alpha;
-                if (phase === 'form') {
-                    const pt = Math.max(0, (phaseT - p.delay) / (1 - p.delay));
-                    const t = easeOut(Math.min(pt, 1), 3);
-                    x = lerp(p.ox, p.tx, t); y = lerp(p.oy, p.ty, t);
-                    alpha = Math.min(pt * 3, 1);
-                } else {
-                    const pt = Math.max(0, (phaseT - p.shootDelay) / (1 - p.shootDelay));
-                    const t = easeIn(Math.min(pt, 1), 2);
-                    x = lerp(p.tx, p.cx, t); y = lerp(p.ty, p.cy, t);
-                    alpha = Math.max(0, 1 - easeIn(Math.min(pt, 1), 1.5));
-                }
-                if (alpha <= 0) continue;
+
+            // Soft white base with very slight warm tint
+            ctx.fillStyle = '#fefefe';
+            ctx.fillRect(0, 0, W, H);
+
+            // Orbs
+            for (const o of orbs) {
+                o.x += o.vx; o.y += o.vy;
+                if (o.x < -o.r) o.x = W + o.r;
+                if (o.x > W + o.r) o.x = -o.r;
+                if (o.y < -o.r) o.y = H + o.r;
+                if (o.y > H + o.r) o.y = -o.r;
+                const alpha = 0.04 + 0.02 * Math.sin(t * 0.01 + o.phase);
+                const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+                g.addColorStop(0, `hsla(${o.hue},80%,80%,${alpha})`);
+                g.addColorStop(1, `hsla(${o.hue},80%,80%,0)`);
+                ctx.fillStyle = g;
                 ctx.beginPath();
-                ctx.arc(x, y, p.size * alpha, 0, Math.PI * 2);
-                ctx.fillStyle = `hsla(${p.hue},60%,55%,${alpha * 0.75})`;
+                ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
                 ctx.fill();
             }
-        }
-        const btnWrap = document.getElementById('btn-wrap');
-        const btn = document.getElementById('crack-btn');
-        let namePts = null;
-        Promise.all([document.fonts.load('600 80px Gelasio'), document.fonts.load('600 120px Gelasio'), document.fonts.ready]).then(() => {
-            setTimeout(() => { namePts = getNamePoints(); }, 100);
-        });
-        btn.addEventListener('click', function(e) {
-            const ox = e.clientX, oy = e.clientY;
-            btnWrap.style.opacity = '0';
-            btnWrap.style.pointerEvents = 'none';
-            function go() {
-                const pts = namePts && namePts.length > 100 ? namePts : getNamePoints();
-                if (!pts || pts.length < 10) { setTimeout(go, 100); return; }
-                const particles = buildParticles(ox, oy, pts);
-                const formDur = 900, holdDur = 400, formStart = performance.now();
-                function formFrame(now) {
-                    const t = Math.min((now - formStart) / formDur, 1);
-                    drawParticles(particles, 'form', t);
-                    if (t < 1) requestAnimationFrame(formFrame);
-                    else setTimeout(() => shoot(particles), holdDur);
-                }
-                requestAnimationFrame(formFrame);
+
+            // Twinkling stars
+            for (const s of stars) {
+                const alpha = 0.15 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${s.hue},70%,70%,${alpha})`;
+                ctx.shadowColor = `hsla(${s.hue},90%,80%,0.5)`;
+                ctx.shadowBlur = 4;
+                ctx.fill();
+                ctx.shadowBlur = 0;
             }
-            go();
-        });
-        function shoot(particles) {
-            const bubbles = particles.map(p => {
-                const angle = randRange(0, Math.PI * 2), speed = randRange(200, 700);
-                return { x: p.tx, y: p.ty, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
-                    gravity: randRange(80, 180), hue: p.hue, size: p.size, startT: randRange(0, 0.2) };
-            });
-            const shootDur = 700, shootStart = performance.now();
-            function frame(now) {
-                const t = Math.min((now - shootStart) / shootDur, 1);
-                ctx.clearRect(0, 0, W, H);
-                for (const b of bubbles) {
-                    const lt = Math.max(0, (t - b.startT) / (1 - b.startT));
-                    if (lt <= 0) continue;
-                    const alpha = Math.max(0, 1 - Math.pow(lt, 1.8));
-                    if (alpha <= 0) continue;
-                    const elapsed = lt * shootDur / 1000;
-                    const x = b.x + b.vx * elapsed;
-                    const y = b.y + b.vy * elapsed + 0.5 * b.gravity * elapsed * elapsed;
-                    const r = b.size * (1 + lt * 1.5);
-                    ctx.beginPath();
-                    ctx.arc(x, y, r, 0, Math.PI * 2);
-                    ctx.fillStyle = `hsla(${b.hue},55%,58%,${alpha * 0.7})`;
-                    ctx.fill();
-                }
-                if (t < 1) requestAnimationFrame(frame);
-                else { sessionStorage.setItem('fromLanding','1'); window.location.href = 'about.html'; }
+
+            // 4-point sparkles
+            for (const s of sparkles) {
+                const pulse = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+                const size = s.size * pulse;
+                const alpha = pulse * 0.7;
+                s.rot += 0.005;
+                drawSparkle(ctx, s.x, s.y, size, s.rot);
+                ctx.fillStyle = `hsla(${s.hue},85%,72%,${alpha})`;
+                ctx.shadowColor = `hsla(${s.hue},90%,80%,0.8)`;
+                ctx.shadowBlur = size * 1.5;
+                ctx.fill();
+                ctx.shadowBlur = 0;
             }
+
+            // Subtle light rays from centre
+            const cx = W / 2, cy = H / 2;
+            for (let i = 0; i < 8; i++) {
+                const angle = (i / 8) * Math.PI * 2 + t * 0.002;
+                const alpha = 0.015 + 0.01 * Math.sin(t * 0.02 + i);
+                const len = Math.max(W, H) * 0.9;
+                const g = ctx.createLinearGradient(cx, cy, cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
+                g.addColorStop(0, `hsla(${(t * 0.5 + i * 45) % 360},70%,85%,${alpha})`);
+                g.addColorStop(1, `hsla(${(t * 0.5 + i * 45) % 360},70%,85%,0)`);
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                const w = 0.08;
+                ctx.lineTo(cx + Math.cos(angle - w) * len, cy + Math.sin(angle - w) * len);
+                ctx.lineTo(cx + Math.cos(angle + w) * len, cy + Math.sin(angle + w) * len);
+                ctx.closePath();
+                ctx.fillStyle = g;
+                ctx.fill();
+            }
+
+            t++;
             requestAnimationFrame(frame);
         }
+        frame();
+    })();
+
+    // ── Particle name + shoot ──
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function randRange(a, b) { return a + Math.random() * (b - a); }
+    function easeOut(t, p) { return 1 - Math.pow(1 - t, p); }
+    function easeIn(t, p) { return Math.pow(t, p); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function getNamePoints() {
+        const off = document.createElement('canvas');
+        off.width = W; off.height = H;
+        const octx = off.getContext('2d');
+        const fs = Math.min(W * 0.14, 120);
+        octx.font = `600 ${fs}px Gelasio, serif`;
+        octx.fillStyle = '#000';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.fillText('Amy Wang', W / 2, H / 2);
+        const data = octx.getImageData(0, 0, W, H).data;
+        const pts = [];
+        const step = 2;
+        for (let y = 0; y < H; y += step)
+            for (let x = 0; x < W; x += step)
+                if (data[(y * W + x) * 4 + 3] > 120) pts.push({ x, y });
+        return pts;
+    }
+
+    function buildParticles(ox, oy, namePts) {
+        const shuffled = namePts.slice().sort(() => Math.random() - 0.5);
+        const count = Math.min(shuffled.length, 1400);
+        const corners = [{ x:0,y:0 },{ x:W,y:0 },{ x:0,y:H },{ x:W,y:H }];
+        return shuffled.slice(0, count).map(target => {
+            const corner = corners[Math.floor(Math.random() * 4)];
+            return { ox, oy, tx: target.x, ty: target.y, cx: corner.x, cy: corner.y,
+                hue: Math.round(randRange(0, 360)), size: randRange(1.5, 3),
+                delay: randRange(0, 0.45), shootDelay: randRange(0, 0.3) };
+        });
+    }
+
+    function drawParticles(particles, phase, phaseT) {
+        ctx.clearRect(0, 0, W, H);
+        for (const p of particles) {
+            let x, y, alpha;
+            if (phase === 'form') {
+                const pt = Math.max(0, (phaseT - p.delay) / (1 - p.delay));
+                const t = easeOut(Math.min(pt, 1), 3);
+                x = lerp(p.ox, p.tx, t); y = lerp(p.oy, p.ty, t);
+                alpha = Math.min(pt * 3, 1);
+            } else {
+                const pt = Math.max(0, (phaseT - p.shootDelay) / (1 - p.shootDelay));
+                const t = easeIn(Math.min(pt, 1), 2);
+                x = lerp(p.tx, p.cx, t); y = lerp(p.ty, p.cy, t);
+                alpha = Math.max(0, 1 - easeIn(Math.min(pt, 1), 1.5));
+            }
+            if (alpha <= 0) continue;
+            ctx.beginPath();
+            ctx.arc(x, y, p.size * alpha, 0, Math.PI * 2);
+            const dark = parseFloat(darkOverlay ? darkOverlay.style.opacity : 0) || 0;
+                ctx.shadowColor = dark > 0.3 ? `hsla(${p.hue},90%,80%,0.8)` : 'transparent';
+                ctx.shadowBlur = dark > 0.3 ? 8 : 0;
+                ctx.fillStyle = `hsla(${p.hue},80%,${dark > 0.3 ? 85 : 55}%,${alpha * (dark > 0.3 ? 1 : 0.75)})`;
+            ctx.fill();
+        }
+    }
+
+    const btnWrap = document.getElementById('btn-wrap');
+    const btn = document.getElementById('crack-btn');
+    let namePts = null;
+    Promise.all([
+        document.fonts.load('600 80px Gelasio'),
+        document.fonts.load('600 120px Gelasio'),
+        document.fonts.ready
+    ]).then(() => { setTimeout(() => { namePts = getNamePoints(); }, 100); });
+
+    // Dark overlay for dramatic name reveal
+    const darkOverlay = document.createElement('div');
+    darkOverlay.style.cssText = 'position:fixed;inset:0;z-index:0;background:#0a0010;opacity:0;pointer-events:none;';
+    document.getElementById('bg').style.opacity = '0';
+    document.body.appendChild(darkOverlay);
+
+    btn.addEventListener('click', function(e) {
+        const ox = e.clientX, oy = e.clientY;
+        btnWrap.style.opacity = '0';
+        btnWrap.style.pointerEvents = 'none';
+        const bgEl = document.getElementById('bg'); bgEl.style.transition = 'opacity 0.6s ease'; bgEl.style.opacity = '1';
+        function go() {
+            const pts = namePts && namePts.length > 100 ? namePts : getNamePoints();
+            if (!pts || pts.length < 10) { setTimeout(go, 100); return; }
+            const particles = buildParticles(ox, oy, pts);
+            const formDur = 900, holdDur = 400, formStart = performance.now();
+            function formFrame(now) {
+                const t = Math.min((now - formStart) / formDur, 1);
+                if (t > 0.3) {
+                    const darkT = Math.min((t - 0.3) / 0.7, 1);
+                    darkOverlay.style.opacity = (darkT * 0.82).toFixed(3);
+                }
+                drawParticles(particles, 'form', t);
+                if (t < 1) requestAnimationFrame(formFrame);
+                else setTimeout(() => shoot(particles), holdDur);
+            }
+            requestAnimationFrame(formFrame);
+        }
+        go();
+    });
+
+    function shoot(particles) {
+        const bubbles = particles.map(p => {
+            const angle = randRange(0, Math.PI * 2), speed = randRange(200, 700);
+            return { x: p.tx, y: p.ty, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
+                gravity: randRange(80, 180), hue: p.hue, size: p.size, startT: randRange(0, 0.2) };
+        });
+        const shootDur = 700, shootStart = performance.now();
+        darkOverlay.style.transition = 'opacity 0.5s ease';
+        darkOverlay.style.opacity = '0';
+        function frame(now) {
+            const t = Math.min((now - shootStart) / shootDur, 1);
+            ctx.clearRect(0, 0, W, H);
+            for (const b of bubbles) {
+                const lt = Math.max(0, (t - b.startT) / (1 - b.startT));
+                if (lt <= 0) continue;
+                const alpha = Math.max(0, 1 - Math.pow(lt, 1.8));
+                if (alpha <= 0) continue;
+                const elapsed = lt * shootDur / 1000;
+                const x = b.x + b.vx * elapsed;
+                const y = b.y + b.vy * elapsed + 0.5 * b.gravity * elapsed * elapsed;
+                const r = b.size * (1 + lt * 1.5);
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${b.hue},55%,58%,${alpha * 0.7})`;
+                ctx.fill();
+            }
+            if (t < 1) requestAnimationFrame(frame);
+            else { sessionStorage.setItem('fromLanding','1'); window.location.href = 'about.html'; }
+        }
+        requestAnimationFrame(frame);
+    }
+    </script>
+
+    <script>
+        (function() {
+            const bg = document.getElementById('bg');
+            const bx = bg.getContext('2d');
+            let W, H;
+            function resize() { W = bg.width = window.innerWidth; H = bg.height = window.innerHeight; }
+            window.addEventListener('resize', resize); resize();
+
+            // Stars
+            const stars = Array.from({length: 120}, () => ({
+                x: Math.random(), y: Math.random(),
+                r: 0.5 + Math.random() * 2,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.008 + Math.random() * 0.025,
+                hue: Math.random() * 360
+            }));
+
+            // Sparkles
+            const sparkles = Array.from({length: 30}, () => ({
+                x: Math.random(), y: Math.random(),
+                size: 4 + Math.random() * 10,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.02 + Math.random() * 0.04,
+                hue: Math.random() * 360,
+                drift: (Math.random() - 0.5) * 0.0003
+            }));
+
+            // Light streaks
+            const streaks = Array.from({length: 8}, () => ({
+                x: Math.random(), y: Math.random(),
+                angle: Math.random() * Math.PI * 2,
+                len: 0.05 + Math.random() * 0.12,
+                alpha: 0,
+                targetAlpha: 0,
+                hue: Math.random() * 360,
+                timer: Math.random() * 200
+            }));
+
+            let t = 0;
+            function drawStar(x, y, size, alpha, hue) {
+                bx.save();
+                bx.translate(x, y);
+                bx.globalAlpha = alpha;
+                for (let i = 0; i < 4; i++) {
+                    bx.save();
+                    bx.rotate((i / 4) * Math.PI * 2);
+                    bx.beginPath();
+                    bx.moveTo(0, -size);
+                    bx.lineTo(size * 0.15, -size * 0.15);
+                    bx.lineTo(size * 0.5, 0);
+                    bx.lineTo(size * 0.15, size * 0.15);
+                    bx.lineTo(0, size);
+                    bx.lineTo(-size * 0.15, size * 0.15);
+                    bx.lineTo(-size * 0.5, 0);
+                    bx.lineTo(-size * 0.15, -size * 0.15);
+                    bx.closePath();
+                    bx.fillStyle = `hsl(${hue},90%,80%)`;
+                    bx.fill();
+                    bx.restore();
+                }
+                bx.restore();
+            }
+
+            function frame() {
+                bx.clearRect(0, 0, W, H);
+
+                // Soft gradient background — slightly dim/tinted
+                const grad = bx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*0.7);
+                grad.addColorStop(0, 'rgba(255,245,255,1)');
+                grad.addColorStop(0.5, 'rgba(245,235,255,1)');
+                grad.addColorStop(1, 'rgba(220,210,255,1)');
+                bx.fillStyle = grad;
+                bx.fillRect(0, 0, W, H);
+
+                // Shimmer overlay rings
+                for (let i = 0; i < 3; i++) {
+                    const r = (W * 0.3) * (0.4 + 0.6 * ((t * 0.003 + i * 0.33) % 1));
+                    const a = 0.04 * (1 - ((t * 0.003 + i * 0.33) % 1));
+                    bx.beginPath();
+                    bx.arc(W/2, H/2, r, 0, Math.PI*2);
+                    bx.strokeStyle = `rgba(200,170,255,${a})`;
+                    bx.lineWidth = 2;
+                    bx.stroke();
+                }
+
+                // Twinkling stars
+                for (const s of stars) {
+                    const alpha = 0.2 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+                    bx.beginPath();
+                    bx.arc(s.x * W, s.y * H, s.r, 0, Math.PI*2);
+                    bx.fillStyle = `hsla(${s.hue},80%,75%,${alpha})`;
+                    bx.fill();
+                }
+
+                // 4-point sparkle stars
+                for (const sp of sparkles) {
+                    const alpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * sp.speed + sp.phase));
+                    const sz = sp.size * (0.7 + 0.3 * Math.sin(t * sp.speed * 1.3 + sp.phase));
+                    drawStar(sp.x * W, sp.y * H, sz, alpha * 0.7, sp.hue);
+                    sp.x += sp.drift;
+                    if (sp.x < 0) sp.x = 1;
+                    if (sp.x > 1) sp.x = 0;
+                }
+
+                // Light streaks
+                for (const sk of streaks) {
+                    sk.timer--;
+                    if (sk.timer <= 0) {
+                        sk.x = Math.random(); sk.y = Math.random();
+                        sk.angle = Math.random() * Math.PI * 2;
+                        sk.len = 0.05 + Math.random() * 0.12;
+                        sk.hue = Math.random() * 360;
+                        sk.timer = 60 + Math.random() * 120;
+                        sk.alpha = 0;
+                    }
+                    if (sk.timer > 20) sk.alpha = Math.min(sk.alpha + 0.04, 0.35);
+                    else sk.alpha = Math.max(sk.alpha - 0.02, 0);
+                    if (sk.alpha > 0) {
+                        bx.save();
+                        bx.globalAlpha = sk.alpha;
+                        bx.strokeStyle = `hsl(${sk.hue},85%,75%)`;
+                        bx.lineWidth = 1.5;
+                        bx.lineCap = 'round';
+                        bx.beginPath();
+                        const dx = Math.cos(sk.angle) * sk.len * W;
+                        const dy = Math.sin(sk.angle) * sk.len * H;
+                        bx.moveTo(sk.x * W - dx/2, sk.y * H - dy/2);
+                        bx.lineTo(sk.x * W + dx/2, sk.y * H + dy/2);
+                        bx.stroke();
+                        bx.restore();
+                    }
+                }
+
+                t++;
+                requestAnimationFrame(frame);
+            }
+            frame();
+        })();
     </script>
 </body>
 </html>
