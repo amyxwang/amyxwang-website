@@ -48,7 +48,6 @@
         * { cursor: none !important; }
         #violin-cursor { position: fixed; pointer-events: none; z-index: 999999; width: 16px; height: 16px; transform: translate(-50%, -50%) rotate(-45deg); }
         @media (max-width: 600px) {
-            #wheel-wrap { bottom: 12px; right: 4px; }
             .page { padding: 20px 14px; }
             nav { padding: 10px; gap: 4px; flex-wrap: wrap; border-radius: 20px; margin-bottom: 30px; }
             nav a { padding: 6px 12px; font-size: 0.82rem; }
@@ -133,10 +132,11 @@
         let dragging=false,lastA=0,hovering=false,spinRAF=null;
         const SPIN_SPEED=0.012;
         function draw(){ctx.clearRect(0,0,S,S);for(let i=0;i<360;i++){const a0=(i/360)*Math.PI*2+rot,a1=((i+1)/360)*Math.PI*2+rot;ctx.beginPath();ctx.moveTo(CX,CY);ctx.arc(CX,CY,R,a0,a1);ctx.closePath();ctx.fillStyle=`hsl(${i},80%,45%)`;ctx.fill();}ctx.beginPath();ctx.arc(CX,CY,R*0.28,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();}
-        function applyHue(h){h=((h%360)+360)%360;const r=document.documentElement;r.style.setProperty('--hue',h);r.style.setProperty('--accent',`hsl(${h},78%,38%)`);localStorage.setItem('amyThemeHue',h);}
+        function setHue(h){h=((h%360)+360)%360;const r=document.documentElement;r.style.setProperty('--hue',h);r.style.setProperty('--accent',`hsl(${h},78%,38%)`);}
+        function applyHue(h){setHue(h);localStorage.setItem('amyThemeHue',h);}
         let lastNoteTime=0;
         function spawnWheelNote(){const rc=canvas.getBoundingClientRect();const note=document.createElement('div');note.className='music-note';const notes=['♩','♪','♫','♬'];note.textContent=notes[Math.floor(Math.random()*notes.length)];const hue=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hue'))||220;note.style.color='hsla('+hue+',80%,55%,0.9)';note.style.left=(rc.left+rc.width/2+(Math.random()*20-10))+'px';note.style.top=(rc.top-5)+'px';note.style.fontSize=(12+Math.random()*8)+'px';document.body.appendChild(note);setTimeout(()=>note.remove(),1200);}
-        function spinLoop(){if(!hovering||dragging){spinRAF=null;return;}rot+=SPIN_SPEED;draw();applyHue((rot/(Math.PI*2))*360);const nowT=Date.now();if(nowT-lastNoteTime>200){spawnWheelNote();lastNoteTime=nowT;}spinRAF=requestAnimationFrame(spinLoop);}
+        function spinLoop(){if(!hovering||dragging){spinRAF=null;return;}rot+=SPIN_SPEED;draw();setHue((rot/(Math.PI*2))*360);const nowT=Date.now();if(nowT-lastNoteTime>200){spawnWheelNote();lastNoteTime=nowT;}spinRAF=requestAnimationFrame(spinLoop);}
         canvas.addEventListener('mouseenter',()=>{hovering=true;if(!spinRAF)spinRAF=requestAnimationFrame(spinLoop);});
         canvas.addEventListener('mouseleave',()=>{hovering=false;});
         function getA(e){const rc=canvas.getBoundingClientRect();const cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return Math.atan2(cy-rc.top-rc.height/2,cx-rc.left-rc.width/2);}
@@ -146,7 +146,7 @@
         window.addEventListener('touchend',()=>{dragging=false;});
         function onMove(e){if(!dragging)return;let a=getA(e),d=a-lastA;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;rot+=d;lastA=a;draw();applyHue((rot/(Math.PI*2))*360);if(e.preventDefault)e.preventDefault();}
         window.addEventListener('mousemove',onMove);window.addEventListener('touchmove',onMove,{passive:false});
-        const saved=localStorage.getItem('amyThemeHue');if(saved!==null)applyHue(parseFloat(saved));draw();
+        const saved=localStorage.getItem('amyThemeHue');if(saved!==null)setHue(parseFloat(saved));draw();
     </script>
     <script>
         (function() {
@@ -224,7 +224,7 @@
             <div id="music-inner">
                 <p id="music-title">Babydoll</p>
                 <p id="music-artist">Dominic Fike</p>
-                <div id="music-progress-wrap" onclick="seekMusic(event)"><div id="music-progress"></div></div>
+                <div id="music-progress-wrap"><div id="music-progress"></div></div>
                 <div id="music-controls">
                     <button id="music-play">▶</button>
                     <span id="music-time">0:00 / 0:00</span>
@@ -249,17 +249,14 @@
             document.getElementById('music-play').addEventListener('click',playPause);
             function toggleMusic(){tab.classList.toggle('open');if(tab.classList.contains('open')&&audio.paused){audio.play().then(()=>{playBtn.textContent='⏸';spawnNotes();}).catch(()=>{});}}
             const noteChars=['♩','♪','♫','♬','✦','★'];
-            function spawnNotes(){const rect=document.getElementById('music-toggle').getBoundingClientRect();for(let i=0;i<5;i++){setTimeout(()=>{const n=document.createElement('div');n.className='spark-note';n.textContent=noteChars[Math.floor(Math.random()*noteChars.length)];const hue=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hue'))||220;n.style.color='hsla('+(hue+Math.random()*80-40)+',85%,65%,0.95)';n.style.left=(rect.left+Math.random()*40-20)+'px';n.style.top=(rect.top-5)+'px';document.body.appendChild(n);setTimeout(()=>n.remove(),1200);},i*120);}}
+            function spawnNotes(){const rect=document.getElementById('music-toggle').getBoundingClientRect(),hue=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hue'))||220;for(let i=0;i<5;i++){setTimeout(()=>{const n=document.createElement('div');n.className='spark-note';n.textContent=noteChars[Math.floor(Math.random()*noteChars.length)];n.style.color='hsla('+(hue+Math.random()*80-40)+',85%,65%,0.95)';n.style.left=(rect.left+Math.random()*40-20)+'px';n.style.top=(rect.top-5)+'px';document.body.appendChild(n);setTimeout(()=>n.remove(),1200);},i*120);}}
             window.addEventListener('load',()=>{
-            // Resume if was playing on previous page
             if(sessionStorage.getItem('musicPlaying')==='1'){
                 audio.play().then(()=>{playBtn.textContent='⏸';}).catch(()=>{});
             }
-            // Save current time position
             const savedTime = parseFloat(sessionStorage.getItem('musicTime')||'0');
             if(savedTime>0) audio.currentTime=savedTime;
         });
-        // Save state before leaving page
         window.addEventListener('beforeunload',()=>{
             sessionStorage.setItem('musicPlaying', audio.paused?'0':'1');
             sessionStorage.setItem('musicTime', audio.currentTime);

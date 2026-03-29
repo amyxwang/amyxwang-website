@@ -22,146 +22,8 @@
 <body>
     <canvas id="bg"></canvas>
     <div id="btn-wrap"><button id="crack-btn">Press to Enter</button></div>
-    <canvas id="bg"></canvas>
     <canvas id="c"></canvas>
     <script>
-    // ── Magical background: stars + sparkles + light rays ──
-    (function() {
-        const cv = document.getElementById('bg');
-        const ctx = cv.getContext('2d');
-        let W, H;
-
-        function resize() {
-            W = cv.width = window.innerWidth;
-            H = cv.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        // Stars
-        const stars = Array.from({length: 120}, () => ({
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight,
-            r: 0.5 + Math.random() * 1.8,
-            phase: Math.random() * Math.PI * 2,
-            speed: 0.008 + Math.random() * 0.025,
-            hue: Math.random() * 360
-        }));
-
-        // Sparkles (4-point star shapes)
-        const sparkles = Array.from({length: 30}, () => ({
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight,
-            size: 4 + Math.random() * 12,
-            phase: Math.random() * Math.PI * 2,
-            speed: 0.015 + Math.random() * 0.03,
-            hue: Math.random() * 360,
-            rot: Math.random() * Math.PI
-        }));
-
-        // Floating orbs
-        const orbs = Array.from({length: 6}, () => ({
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight,
-            r: 60 + Math.random() * 120,
-            hue: Math.random() * 360,
-            phase: Math.random() * Math.PI * 2,
-            vx: (Math.random() - 0.5) * 0.3,
-            vy: (Math.random() - 0.5) * 0.3
-        }));
-
-        function drawSparkle(ctx, x, y, size, rot) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(rot);
-            ctx.beginPath();
-            for (let i = 0; i < 4; i++) {
-                const a = (i / 4) * Math.PI * 2;
-                const a2 = ((i + 0.5) / 4) * Math.PI * 2;
-                ctx.lineTo(Math.cos(a) * size, Math.sin(a) * size);
-                ctx.lineTo(Math.cos(a2) * size * 0.15, Math.sin(a2) * size * 0.15);
-            }
-            ctx.closePath();
-            ctx.restore();
-        }
-
-        let t = 0;
-        function frame() {
-            W = cv.width; H = cv.height;
-            ctx.clearRect(0, 0, W, H);
-
-            // Soft white base with very slight warm tint
-            ctx.fillStyle = '#fefefe';
-            ctx.fillRect(0, 0, W, H);
-
-            // Orbs
-            for (const o of orbs) {
-                o.x += o.vx; o.y += o.vy;
-                if (o.x < -o.r) o.x = W + o.r;
-                if (o.x > W + o.r) o.x = -o.r;
-                if (o.y < -o.r) o.y = H + o.r;
-                if (o.y > H + o.r) o.y = -o.r;
-                const alpha = 0.04 + 0.02 * Math.sin(t * 0.01 + o.phase);
-                const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
-                g.addColorStop(0, `hsla(${o.hue},80%,80%,${alpha})`);
-                g.addColorStop(1, `hsla(${o.hue},80%,80%,0)`);
-                ctx.fillStyle = g;
-                ctx.beginPath();
-                ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-                ctx.fill();
-            }
-
-            // Twinkling stars
-            for (const s of stars) {
-                const alpha = 0.15 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                ctx.fillStyle = `hsla(${s.hue},70%,70%,${alpha})`;
-                ctx.shadowColor = `hsla(${s.hue},90%,80%,0.5)`;
-                ctx.shadowBlur = 4;
-                ctx.fill();
-                ctx.shadowBlur = 0;
-            }
-
-            // 4-point sparkles
-            for (const s of sparkles) {
-                const pulse = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-                const size = s.size * pulse;
-                const alpha = pulse * 0.7;
-                s.rot += 0.005;
-                drawSparkle(ctx, s.x, s.y, size, s.rot);
-                ctx.fillStyle = `hsla(${s.hue},85%,72%,${alpha})`;
-                ctx.shadowColor = `hsla(${s.hue},90%,80%,0.8)`;
-                ctx.shadowBlur = size * 1.5;
-                ctx.fill();
-                ctx.shadowBlur = 0;
-            }
-
-            // Subtle light rays from centre
-            const cx = W / 2, cy = H / 2;
-            for (let i = 0; i < 8; i++) {
-                const angle = (i / 8) * Math.PI * 2 + t * 0.002;
-                const alpha = 0.015 + 0.01 * Math.sin(t * 0.02 + i);
-                const len = Math.max(W, H) * 0.9;
-                const g = ctx.createLinearGradient(cx, cy, cx + Math.cos(angle) * len, cy + Math.sin(angle) * len);
-                g.addColorStop(0, `hsla(${(t * 0.5 + i * 45) % 360},70%,85%,${alpha})`);
-                g.addColorStop(1, `hsla(${(t * 0.5 + i * 45) % 360},70%,85%,0)`);
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                const w = 0.08;
-                ctx.lineTo(cx + Math.cos(angle - w) * len, cy + Math.sin(angle - w) * len);
-                ctx.lineTo(cx + Math.cos(angle + w) * len, cy + Math.sin(angle + w) * len);
-                ctx.closePath();
-                ctx.fillStyle = g;
-                ctx.fill();
-            }
-
-            t++;
-            requestAnimationFrame(frame);
-        }
-        frame();
-    })();
-
     // ── Particle name + shoot ──
     const canvas = document.getElementById('c');
     const ctx = canvas.getContext('2d');
@@ -300,7 +162,6 @@
             }
             if (t < 1) requestAnimationFrame(frame);
             else {
-                // Fade to white before navigating for a seamless transition
                 const flash = document.createElement('div');
                 flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;opacity:0;pointer-events:none;transition:opacity 0.35s ease;';
                 document.body.appendChild(flash);
