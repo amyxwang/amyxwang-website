@@ -10,307 +10,419 @@
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Gelasio', serif; }
-        body { background: #fff; }
-        canvas#bg { position: fixed; inset: 0; z-index: 0; }
-        #btn-wrap { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; transition: opacity 0.35s; }
-        #crack-btn { font-family: 'Gelasio', serif; font-size: 0.95rem; font-weight: 400; letter-spacing: 0.2em; color: rgba(0,0,0,0.45); background: transparent; border: 1px solid rgba(0,0,0,0.12); border-radius: 50px; padding: 14px 38px; cursor: pointer; transition: color 0.2s, border-color 0.2s, transform 0.2s; position: relative; z-index: 1; }
-        #crack-btn:hover { color: rgba(0,0,0,0.75); border-color: rgba(0,0,0,0.25); transform: scale(1.04); }
-        canvas#c { position: fixed; inset: 0; z-index: 5; }
-        @media (max-width: 600px) { #crack-btn { font-size: 0.85rem; padding: 12px 28px; } }
+        body { background: #f8f6f9; }
+
+        #three-canvas { position: fixed; top: 0; right: 0; width: 55%; height: 100%; z-index: 0; }
+
+        #left-panel {
+            position: fixed; top: 0; left: 0; width: 45%; height: 100%;
+            z-index: 10; display: flex; flex-direction: column;
+            align-items: flex-start; justify-content: center;
+            padding: 0 6vw;
+        }
+        #name {
+            font-family: 'Gelasio', serif;
+            font-size: clamp(2.2rem, 4.5vw, 4.8rem);
+            font-weight: 700; color: #1a1228;
+            letter-spacing: -2px; line-height: 1.05;
+            margin-bottom: 10px;
+            opacity: 0; animation: fadeUp 1.2s ease 0.4s forwards;
+        }
+        #tagline {
+            font-size: clamp(0.8rem, 1.1vw, 1.05rem);
+            color: rgba(80,50,120,0.5);
+            letter-spacing: 0.04em; line-height: 1.7;
+            margin-bottom: 44px;
+            opacity: 0; animation: fadeUp 1.2s ease 0.7s forwards;
+        }
+        #portfolio-btn {
+            font-family: 'Gelasio', serif;
+            font-size: clamp(0.75rem, 1vw, 0.9rem);
+            font-weight: 600; letter-spacing: 0.22em;
+            text-transform: uppercase; color: #f8f6f9;
+            background: #2a1a3e; border: none;
+            padding: 16px 40px; border-radius: 50px;
+            cursor: pointer;
+            opacity: 0; animation: fadeUp 1.2s ease 1s forwards;
+            transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 4px 24px rgba(42,26,62,0.18);
+            position: relative; overflow: hidden;
+        }
+        #portfolio-btn::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+        #portfolio-btn:hover { background: #4a2a6e; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(42,26,62,0.28); }
+        #portfolio-btn:hover::after { transform: translateX(100%); }
+
+        #drag-hint {
+            position: fixed; bottom: 28px; right: 4%;
+            font-size: 0.58rem; letter-spacing: 0.26em;
+            color: rgba(120,80,160,0.28); text-transform: uppercase;
+            z-index: 10; pointer-events: none;
+            opacity: 0; animation: fadeUp 1.2s ease 2.2s forwards;
+        }
+
+        #divider {
+            position: fixed; top: 10%; left: 45%; width: 1px; height: 80%;
+            background: linear-gradient(to bottom, transparent, rgba(42,26,62,0.12) 30%, rgba(42,26,62,0.12) 70%, transparent);
+            z-index: 5; pointer-events: none;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        * { cursor: none !important; }
+        #custom-cursor {
+            position: fixed; pointer-events: none; z-index: 999999;
+            width: 10px; height: 10px; border-radius: 50%;
+            background: rgba(140,80,180,0.8);
+            transform: translate(-50%,-50%);
+            box-shadow: 0 0 8px 3px rgba(140,80,180,0.3);
+            transition: transform 0.12s, box-shadow 0.2s, background 0.2s;
+        }
+        #custom-cursor.drag { transform: translate(-50%,-50%) scale(1.5); }
+        #custom-cursor.glow {
+            background: rgba(220,120,80,0.9);
+            box-shadow: 0 0 16px 6px rgba(220,120,80,0.5);
+            transform: translate(-50%,-50%) scale(1.3);
+        }
+
+        @media (max-width: 700px) {
+            #three-canvas { width: 100%; height: 55%; top: auto; bottom: 0; }
+            #left-panel { width: 100%; height: 45%; top: 0; padding: 8vw; justify-content: flex-end; }
+            #divider { display: none; }
+        }
     </style>
 </head>
 <body>
-    <canvas id="bg"></canvas>
-    <div id="btn-wrap"><button id="crack-btn">Press to Enter</button></div>
-    <canvas id="c"></canvas>
+    <canvas id="three-canvas"></canvas>
+    <div id="divider"></div>
+    <div id="left-panel">
+        <div id="name">Amy Wang</div>
+        <p id="tagline">Biology &amp; Computer Science<br>University of Alberta</p>
+        <button id="portfolio-btn">Portfolio</button>
+    </div>
+    <div id="drag-hint">drag to rotate · scroll to zoom</div>
+    <div id="custom-cursor"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
-    // ── Particle name + shoot ──
-    const canvas = document.getElementById('c');
-    const ctx = canvas.getContext('2d');
-    let W, H;
-    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
-    window.addEventListener('resize', resize);
-    resize();
+    (function() {
+        const canvas = document.getElementById('three-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        const cW = () => Math.round(window.innerWidth * 0.55);
+        const cH = () => window.innerHeight;
+        renderer.setSize(cW(), cH());
+        renderer.setClearColor(0xf8f6f9, 1);
 
-    function randRange(a, b) { return a + Math.random() * (b - a); }
-    function easeOut(t, p) { return 1 - Math.pow(1 - t, p); }
-    function easeIn(t, p) { return Math.pow(t, p); }
-    function lerp(a, b, t) { return a + (b - a) * t; }
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, cW() / cH(), 0.1, 200);
+        camera.position.set(0, 0, 18);
 
-    function getNamePoints() {
-        const off = document.createElement('canvas');
-        off.width = W; off.height = H;
-        const octx = off.getContext('2d');
-        const fs = Math.min(W * 0.14, 120);
-        octx.font = `600 ${fs}px Gelasio, serif`;
-        octx.fillStyle = '#000';
-        octx.textAlign = 'center';
-        octx.textBaseline = 'middle';
-        octx.fillText('Amy Wang', W / 2, H / 2);
-        const data = octx.getImageData(0, 0, W, H).data;
-        const pts = [];
-        const step = 2;
-        for (let y = 0; y < H; y += step)
-            for (let x = 0; x < W; x += step)
-                if (data[(y * W + x) * 4 + 3] > 120) pts.push({ x, y });
-        return pts;
-    }
+        // Soft lighting for light background
+        scene.add(new THREE.AmbientLight(0xffffff, 2.2));
+        const dl1 = new THREE.DirectionalLight(0xffeeff, 0.6);
+        dl1.position.set(4, 6, 6); scene.add(dl1);
+        const dl2 = new THREE.DirectionalLight(0xeeeeff, 0.4);
+        dl2.position.set(-5, -4, 4); scene.add(dl2);
 
-    function buildParticles(ox, oy, namePts) {
-        const shuffled = namePts.slice().sort(() => Math.random() - 0.5);
-        const count = Math.min(shuffled.length, 1400);
-        const corners = [{ x:0,y:0 },{ x:W,y:0 },{ x:0,y:H },{ x:W,y:H }];
-        return shuffled.slice(0, count).map(target => {
-            const corner = corners[Math.floor(Math.random() * 4)];
-            return { ox, oy, tx: target.x, ty: target.y, cx: corner.x, cy: corner.y,
-                hue: Math.round(randRange(0, 360)), size: randRange(1.5, 3),
-                delay: randRange(0, 0.45), shootDelay: randRange(0, 0.3) };
+        const dnaGroup = new THREE.Group();
+        scene.add(dnaGroup);
+
+        // ── DNA parameters — tall and big to fill screen ──
+        const TURNS = 5;
+        const HEIGHT = 22;       // very tall
+        const RADIUS = 2.2;      // wide
+        const STEPS = 200;
+        const BASE_PAIRS = 120;  // many crossbars
+
+        // ── Seeded RNG ──
+        function seededRng(seed) {
+            let s = seed;
+            return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+        }
+        const rng = seededRng(137);
+
+        // ── Colors matching the photo: reds, blues, purples ──
+        const redColors    = [0xdd2244, 0xcc1133, 0xee3355, 0xe0193a, 0xc41028, 0xee4466];
+        const blueColors   = [0x3355cc, 0x4466dd, 0x2255bb, 0x3366ee, 0x5577dd, 0x2244aa];
+        const purpleColors = [0x8844bb, 0x7733aa, 0x9955cc, 0xaa66dd, 0x6633aa];
+
+        // ── Build backbone strands as tubes ──
+        function helixCurve(angleOffset) {
+            const pts = [];
+            for (let i = 0; i <= STEPS; i++) {
+                const t = i / STEPS;
+                const angle = t * TURNS * Math.PI * 2 + angleOffset;
+                pts.push(new THREE.Vector3(
+                    Math.cos(angle) * RADIUS,
+                    t * HEIGHT - HEIGHT / 2,
+                    Math.sin(angle) * RADIUS
+                ));
+            }
+            return new THREE.CatmullRomCurve3(pts);
+        }
+
+        // Strand material — soft translucent like the photo's wispy strands
+        function strandMat(opacity) {
+            return new THREE.MeshPhysicalMaterial({
+                color: 0xe8e0f0,
+                roughness: 0.8, metalness: 0.0,
+                transparent: true, opacity,
+                side: THREE.DoubleSide, depthWrite: false,
+            });
+        }
+
+        // Multiple overlapping tubes per strand — reduced segments for performance
+        [[0, RADIUS, 0.30, 0.28], [0, RADIUS*0.88, 0.20, 0.16], [0.07, RADIUS*0.95, 0.14, 0.11],
+         [Math.PI, RADIUS, 0.30, 0.28], [Math.PI, RADIUS*0.88, 0.20, 0.16], [Math.PI+0.07, RADIUS*0.95, 0.14, 0.11]
+        ].forEach(([off, r, tr, op]) => {
+            const pts = [];
+            for (let i = 0; i <= STEPS; i++) {
+                const t = i / STEPS;
+                const a = t * TURNS * Math.PI * 2 + off;
+                pts.push(new THREE.Vector3(Math.cos(a)*r, t*HEIGHT - HEIGHT/2, Math.sin(a)*r));
+            }
+            const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), STEPS, tr, 8, false);
+            dnaGroup.add(new THREE.Mesh(geo, strandMat(op)));
         });
-    }
 
-    function drawParticles(particles, phase, phaseT) {
-        ctx.clearRect(0, 0, W, H);
-        for (const p of particles) {
-            let x, y, alpha;
-            if (phase === 'form') {
-                const pt = Math.max(0, (phaseT - p.delay) / (1 - p.delay));
-                const t = easeOut(Math.min(pt, 1), 3);
-                x = lerp(p.ox, p.tx, t); y = lerp(p.oy, p.ty, t);
-                alpha = Math.min(pt * 3, 1);
+        // ── Crossbars — one merged geometry for all rungs (fast) ──
+        const rungPositions = [];
+        for (let i = 0; i < BASE_PAIRS; i++) {
+            const t = (i + 0.5) / BASE_PAIRS;
+            const angle = t * TURNS * Math.PI * 2;
+            const y = t * HEIGHT - HEIGHT / 2;
+            const pA = new THREE.Vector3(Math.cos(angle) * RADIUS, y, Math.sin(angle) * RADIUS);
+            const pB = new THREE.Vector3(Math.cos(angle + Math.PI) * RADIUS, y, Math.sin(angle + Math.PI) * RADIUS);
+            for (let k = 0; k < 3; k++) {
+                const dy = (k - 1) * 0.07;
+                const curve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(pA.x, pA.y+dy, pA.z),
+                    new THREE.Vector3(pB.x, pB.y+dy, pB.z),
+                ]);
+                const geo = new THREE.TubeGeometry(curve, 2, 0.016, 5, false);
+                const mat = new THREE.MeshBasicMaterial({ color: 0xccbbee, transparent: true, opacity: 0.18, depthWrite: false });
+                dnaGroup.add(new THREE.Mesh(geo, mat));
+            }
+        }
+
+        // ── Dots via InstancedMesh — one draw call per color group ──
+        const dummy = new THREE.Object3D();
+
+        // Collect all dot data first
+        const bigDots = [], medDots = [], tinyDots = [];
+
+        for (let i = 0; i < BASE_PAIRS; i++) {
+            const t = i / BASE_PAIRS;
+            const angle = t * TURNS * Math.PI * 2;
+            const y = t * HEIGHT - HEIGHT / 2;
+
+            for (let strand = 0; strand < 2; strand++) {
+                const sa = angle + strand * Math.PI;
+
+                // Big dots
+                const bigCount = 1 + Math.floor(rng() * 3);
+                for (let d = 0; d < bigCount; d++) {
+                    const frac = 0.1 + rng() * 0.8;
+                    const roll = rng();
+                    const colorSet = roll < 0.45 ? redColors : roll < 0.82 ? blueColors : purpleColors;
+                    bigDots.push({
+                        x: Math.cos(sa) * RADIUS * (1 - frac * 0.45) + (rng()-0.5)*0.2,
+                        y: y + (rng()-0.5)*0.4,
+                        z: Math.sin(sa) * RADIUS * (1 - frac * 0.45) + (rng()-0.5)*0.2,
+                        s: 0.12 + rng() * 0.28,
+                        color: colorSet[Math.floor(rng() * colorSet.length)],
+                        op: 0.55 + rng() * 0.40,
+                    });
+                }
+
+                // Medium dots
+                const medCount = 3 + Math.floor(rng() * 4);
+                for (let d = 0; d < medCount; d++) {
+                    const frac = 0.05 + rng() * 0.95;
+                    const roll = rng();
+                    const colorSet = roll < 0.45 ? redColors : roll < 0.82 ? blueColors : purpleColors;
+                    medDots.push({
+                        x: Math.cos(sa) * RADIUS * (1 - frac * 0.5) + (rng()-0.5)*0.25,
+                        y: y + (rng()-0.5)*0.5,
+                        z: Math.sin(sa) * RADIUS * (1 - frac * 0.5) + (rng()-0.5)*0.25,
+                        s: 0.045 + rng() * 0.09,
+                        color: colorSet[Math.floor(rng() * colorSet.length)],
+                        op: 0.50 + rng() * 0.45,
+                    });
+                }
+
+                // Tiny dots
+                const tinyCount = 5 + Math.floor(rng() * 5);
+                for (let d = 0; d < tinyCount; d++) {
+                    const spread = RADIUS * 1.2;
+                    const roll = rng();
+                    const colorSet = roll < 0.45 ? redColors : roll < 0.82 ? blueColors : purpleColors;
+                    tinyDots.push({
+                        x: Math.cos(sa) * RADIUS + (rng()-0.5) * spread,
+                        y: y + (rng()-0.5)*0.6,
+                        z: Math.sin(sa) * RADIUS + (rng()-0.5) * spread,
+                        s: 0.014 + rng() * 0.032,
+                        color: colorSet[Math.floor(rng() * colorSet.length)],
+                        op: 0.25 + rng() * 0.45,
+                    });
+                }
+            }
+        }
+
+        // Build instanced meshes — one per unique color, track all for glow
+        const allInstancedMeshes = [];
+        function buildInstanced(dots, sphereDetail) {
+            const groups = {};
+            for (const d of dots) {
+                const key = d.color;
+                if (!groups[key]) groups[key] = [];
+                groups[key].push(d);
+            }
+            const baseGeo = new THREE.SphereGeometry(1, sphereDetail, sphereDetail);
+            for (const [colorHex, items] of Object.entries(groups)) {
+                const mat = new THREE.MeshLambertMaterial({
+                    color: parseInt(colorHex),
+                    emissive: new THREE.Color(parseInt(colorHex)),
+                    emissiveIntensity: 0,
+                    transparent: true,
+                    opacity: items.reduce((s,d) => s + d.op, 0) / items.length,
+                });
+                const mesh = new THREE.InstancedMesh(baseGeo, mat, items.length);
+                mesh.frustumCulled = false;
+                items.forEach((d, idx) => {
+                    dummy.position.set(d.x, d.y, d.z);
+                    dummy.scale.setScalar(d.s);
+                    dummy.updateMatrix();
+                    mesh.setMatrixAt(idx, dummy.matrix);
+                });
+                mesh.instanceMatrix.needsUpdate = true;
+                dnaGroup.add(mesh);
+                allInstancedMeshes.push(mesh);
+            }
+        }
+
+        buildInstanced(bigDots, 8);
+        buildInstanced(medDots, 6);
+        buildInstanced(tinyDots, 4);
+
+        // ── Interaction: drag to rotate, scroll to zoom ──
+        const cur = document.getElementById('custom-cursor');
+        let isDragging = false;
+        let rotX = 0, rotY = 0.3;
+        let velX = 0, velY = 0;
+        let autoSpin = true, autoAngle = 0;
+        let targetZ = 18, currentZ = 18;
+        let isHovering = false;
+        let targetGlow = 0, currentGlow = 0;
+
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        window.addEventListener('wheel', e => {
+            targetZ = Math.max(6, Math.min(32, targetZ + e.deltaY * 0.025));
+        }, { passive: true });
+
+        canvas.addEventListener('mousedown', e => {
+            isDragging = true; autoSpin = false; velX = 0; velY = 0;
+            cur.classList.add('drag');
+        });
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+            cur.classList.remove('drag');
+            setTimeout(() => { if (Math.abs(velX) < 0.001 && Math.abs(velY) < 0.001) autoSpin = true; }, 2500);
+        });
+        window.addEventListener('mousemove', e => {
+            cur.style.left = e.clientX + 'px';
+            cur.style.top  = e.clientY + 'px';
+            const rightStart = window.innerWidth * 0.45;
+            mouse.x = ((e.clientX - rightStart) / (window.innerWidth * 0.55)) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            if (isDragging) {
+                velX = (e.movementY || 0) * 0.009;
+                velY = (e.movementX || 0) * 0.009;
+                rotX += velX; rotY += velY;
+            }
+            // Update glow cursor class based on hover state
+            cur.classList.toggle('glow', isHovering && !isDragging);
+        });
+
+        // Touch
+        let lastTX = 0, lastTY = 0, lastPinch = 0;
+        canvas.addEventListener('touchstart', e => {
+            e.preventDefault(); isDragging = true; autoSpin = false; velX = 0; velY = 0;
+            lastTX = e.touches[0].clientX; lastTY = e.touches[0].clientY;
+            if (e.touches.length === 2) lastPinch = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+        }, { passive: false });
+        window.addEventListener('touchend', () => { isDragging = false; });
+        window.addEventListener('touchmove', e => {
+            e.preventDefault(); if (!isDragging) return;
+            if (e.touches.length === 2) {
+                const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+                targetZ = Math.max(6, Math.min(32, targetZ - (d - lastPinch) * 0.04)); lastPinch = d;
             } else {
-                const pt = Math.max(0, (phaseT - p.shootDelay) / (1 - p.shootDelay));
-                const t = easeIn(Math.min(pt, 1), 2);
-                x = lerp(p.tx, p.cx, t); y = lerp(p.ty, p.cy, t);
-                alpha = Math.max(0, 1 - easeIn(Math.min(pt, 1), 1.5));
+                velX = (e.touches[0].clientY - lastTY) * 0.009;
+                velY = (e.touches[0].clientX - lastTX) * 0.009;
+                rotX += velX; rotY += velY;
+                lastTX = e.touches[0].clientX; lastTY = e.touches[0].clientY;
             }
-            if (alpha <= 0) continue;
-            ctx.beginPath();
-            ctx.arc(x, y, p.size * alpha, 0, Math.PI * 2);
-            const dark = parseFloat(darkOverlay ? darkOverlay.style.opacity : 0) || 0;
-                ctx.shadowColor = dark > 0.3 ? `hsla(${p.hue},90%,80%,0.8)` : 'transparent';
-                ctx.shadowBlur = dark > 0.3 ? 8 : 0;
-                ctx.fillStyle = `hsla(${p.hue},80%,${dark > 0.3 ? 85 : 55}%,${alpha * (dark > 0.3 ? 1 : 0.75)})`;
-            ctx.fill();
-        }
-    }
+        }, { passive: false });
 
-    const btnWrap = document.getElementById('btn-wrap');
-    const btn = document.getElementById('crack-btn');
-    let namePts = null;
-    Promise.all([
-        document.fonts.load('600 80px Gelasio'),
-        document.fonts.load('600 120px Gelasio'),
-        document.fonts.ready
-    ]).then(() => { setTimeout(() => { namePts = getNamePoints(); }, 100); });
-
-    // Dark overlay for dramatic name reveal
-    const darkOverlay = document.createElement('div');
-    darkOverlay.style.cssText = 'position:fixed;inset:0;z-index:0;background:#0a0010;opacity:0;pointer-events:none;';
-    document.getElementById('bg').style.opacity = '0';
-    document.body.appendChild(darkOverlay);
-
-    btn.addEventListener('click', function(e) {
-        const ox = e.clientX, oy = e.clientY;
-        btnWrap.style.opacity = '0';
-        btnWrap.style.pointerEvents = 'none';
-        const bgEl = document.getElementById('bg'); bgEl.style.transition = 'opacity 0.6s ease'; bgEl.style.opacity = '1';
-        function go() {
-            const pts = namePts && namePts.length > 100 ? namePts : getNamePoints();
-            if (!pts || pts.length < 10) { setTimeout(go, 100); return; }
-            const particles = buildParticles(ox, oy, pts);
-            const formDur = 900, holdDur = 400, formStart = performance.now();
-            function formFrame(now) {
-                const t = Math.min((now - formStart) / formDur, 1);
-                if (t > 0.3) {
-                    const darkT = Math.min((t - 0.3) / 0.7, 1);
-                    darkOverlay.style.opacity = (darkT * 0.82).toFixed(3);
-                }
-                drawParticles(particles, 'form', t);
-                if (t < 1) requestAnimationFrame(formFrame);
-                else setTimeout(() => shoot(particles), holdDur);
-            }
-            requestAnimationFrame(formFrame);
-        }
-        go();
-    });
-
-    function shoot(particles) {
-        const bubbles = particles.map(p => {
-            const angle = randRange(0, Math.PI * 2), speed = randRange(200, 700);
-            return { x: p.tx, y: p.ty, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed,
-                gravity: randRange(80, 180), hue: p.hue, size: p.size, startT: randRange(0, 0.2) };
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(cW(), cH());
+            camera.aspect = cW() / cH();
         });
-        const shootDur = 700, shootStart = performance.now();
-        darkOverlay.style.transition = 'opacity 0.5s ease';
-        darkOverlay.style.opacity = '0';
-        function frame(now) {
-            const t = Math.min((now - shootStart) / shootDur, 1);
-            ctx.clearRect(0, 0, W, H);
-            for (const b of bubbles) {
-                const lt = Math.max(0, (t - b.startT) / (1 - b.startT));
-                if (lt <= 0) continue;
-                const alpha = Math.max(0, 1 - Math.pow(lt, 1.8));
-                if (alpha <= 0) continue;
-                const elapsed = lt * shootDur / 1000;
-                const x = b.x + b.vx * elapsed;
-                const y = b.y + b.vy * elapsed + 0.5 * b.gravity * elapsed * elapsed;
-                const r = b.size * (1 + lt * 1.5);
-                ctx.beginPath();
-                ctx.arc(x, y, r, 0, Math.PI * 2);
-                ctx.fillStyle = `hsla(${b.hue},55%,58%,${alpha * 0.7})`;
-                ctx.fill();
+
+        document.getElementById('portfolio-btn').addEventListener('click', () => {
+            const flash = document.createElement('div');
+            flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;opacity:0;pointer-events:none;transition:opacity 0.4s ease;';
+            document.body.appendChild(flash);
+            requestAnimationFrame(() => { flash.style.opacity = '1'; });
+            setTimeout(() => { window.location.href = 'about.html'; }, 420);
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            currentZ += (targetZ - currentZ) * 0.08;
+            camera.position.z = currentZ;
+
+            if (!isDragging) {
+                velX *= 0.91; velY *= 0.91;
+                rotX += velX; rotY += velY;
+                if (autoSpin) { rotY += 0.003; autoAngle += 0.003; }
             }
-            if (t < 1) requestAnimationFrame(frame);
-            else {
-                const flash = document.createElement('div');
-                flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;opacity:0;pointer-events:none;transition:opacity 0.35s ease;';
-                document.body.appendChild(flash);
-                requestAnimationFrame(() => { flash.style.opacity = '1'; });
-                setTimeout(() => { sessionStorage.setItem('fromLanding','1'); window.location.href = 'about.html'; }, 380);
+            rotX = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, rotX));
+            dnaGroup.rotation.x = rotX;
+            dnaGroup.rotation.y = rotY;
+            dnaGroup.position.y = Math.sin(autoAngle * 0.4) * 0.18;
+            autoAngle += 0.003;
+
+            // Raycast hover every frame (cheap since instanced)
+            raycaster.setFromCamera(mouse, camera);
+            const hits = raycaster.intersectObjects(allInstancedMeshes, false);
+            isHovering = hits.length > 0;
+            targetGlow = isHovering ? 0.55 : 0;
+            currentGlow += (targetGlow - currentGlow) * 0.08;
+
+            // Apply emissive glow to all dot meshes
+            for (const mesh of allInstancedMeshes) {
+                mesh.material.emissiveIntensity = currentGlow;
             }
+
+            renderer.render(scene, camera);
         }
-        requestAnimationFrame(frame);
-    }
-    </script>
-
-    <script>
-        (function() {
-            const bg = document.getElementById('bg');
-            const bx = bg.getContext('2d');
-            let W, H;
-            function resize() { W = bg.width = window.innerWidth; H = bg.height = window.innerHeight; }
-            window.addEventListener('resize', resize); resize();
-
-            // Stars
-            const stars = Array.from({length: 120}, () => ({
-                x: Math.random(), y: Math.random(),
-                r: 0.5 + Math.random() * 2,
-                phase: Math.random() * Math.PI * 2,
-                speed: 0.008 + Math.random() * 0.025,
-                hue: Math.random() * 360
-            }));
-
-            // Sparkles
-            const sparkles = Array.from({length: 30}, () => ({
-                x: Math.random(), y: Math.random(),
-                size: 4 + Math.random() * 10,
-                phase: Math.random() * Math.PI * 2,
-                speed: 0.02 + Math.random() * 0.04,
-                hue: Math.random() * 360,
-                drift: (Math.random() - 0.5) * 0.0003
-            }));
-
-            // Light streaks
-            const streaks = Array.from({length: 8}, () => ({
-                x: Math.random(), y: Math.random(),
-                angle: Math.random() * Math.PI * 2,
-                len: 0.05 + Math.random() * 0.12,
-                alpha: 0,
-                targetAlpha: 0,
-                hue: Math.random() * 360,
-                timer: Math.random() * 200
-            }));
-
-            let t = 0;
-            function drawStar(x, y, size, alpha, hue) {
-                bx.save();
-                bx.translate(x, y);
-                bx.globalAlpha = alpha;
-                for (let i = 0; i < 4; i++) {
-                    bx.save();
-                    bx.rotate((i / 4) * Math.PI * 2);
-                    bx.beginPath();
-                    bx.moveTo(0, -size);
-                    bx.lineTo(size * 0.15, -size * 0.15);
-                    bx.lineTo(size * 0.5, 0);
-                    bx.lineTo(size * 0.15, size * 0.15);
-                    bx.lineTo(0, size);
-                    bx.lineTo(-size * 0.15, size * 0.15);
-                    bx.lineTo(-size * 0.5, 0);
-                    bx.lineTo(-size * 0.15, -size * 0.15);
-                    bx.closePath();
-                    bx.fillStyle = `hsl(${hue},90%,80%)`;
-                    bx.fill();
-                    bx.restore();
-                }
-                bx.restore();
-            }
-
-            function frame() {
-                bx.clearRect(0, 0, W, H);
-
-                // Soft gradient background — slightly dim/tinted
-                const grad = bx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W,H)*0.7);
-                grad.addColorStop(0, 'rgba(255,245,255,1)');
-                grad.addColorStop(0.5, 'rgba(245,235,255,1)');
-                grad.addColorStop(1, 'rgba(220,210,255,1)');
-                bx.fillStyle = grad;
-                bx.fillRect(0, 0, W, H);
-
-                // Shimmer overlay rings
-                for (let i = 0; i < 3; i++) {
-                    const r = (W * 0.3) * (0.4 + 0.6 * ((t * 0.003 + i * 0.33) % 1));
-                    const a = 0.04 * (1 - ((t * 0.003 + i * 0.33) % 1));
-                    bx.beginPath();
-                    bx.arc(W/2, H/2, r, 0, Math.PI*2);
-                    bx.strokeStyle = `rgba(200,170,255,${a})`;
-                    bx.lineWidth = 2;
-                    bx.stroke();
-                }
-
-                // Twinkling stars
-                for (const s of stars) {
-                    const alpha = 0.2 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-                    bx.beginPath();
-                    bx.arc(s.x * W, s.y * H, s.r, 0, Math.PI*2);
-                    bx.fillStyle = `hsla(${s.hue},80%,75%,${alpha})`;
-                    bx.fill();
-                }
-
-                // 4-point sparkle stars
-                for (const sp of sparkles) {
-                    const alpha = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * sp.speed + sp.phase));
-                    const sz = sp.size * (0.7 + 0.3 * Math.sin(t * sp.speed * 1.3 + sp.phase));
-                    drawStar(sp.x * W, sp.y * H, sz, alpha * 0.7, sp.hue);
-                    sp.x += sp.drift;
-                    if (sp.x < 0) sp.x = 1;
-                    if (sp.x > 1) sp.x = 0;
-                }
-
-                // Light streaks
-                for (const sk of streaks) {
-                    sk.timer--;
-                    if (sk.timer <= 0) {
-                        sk.x = Math.random(); sk.y = Math.random();
-                        sk.angle = Math.random() * Math.PI * 2;
-                        sk.len = 0.05 + Math.random() * 0.12;
-                        sk.hue = Math.random() * 360;
-                        sk.timer = 60 + Math.random() * 120;
-                        sk.alpha = 0;
-                    }
-                    if (sk.timer > 20) sk.alpha = Math.min(sk.alpha + 0.04, 0.35);
-                    else sk.alpha = Math.max(sk.alpha - 0.02, 0);
-                    if (sk.alpha > 0) {
-                        bx.save();
-                        bx.globalAlpha = sk.alpha;
-                        bx.strokeStyle = `hsl(${sk.hue},85%,75%)`;
-                        bx.lineWidth = 1.5;
-                        bx.lineCap = 'round';
-                        bx.beginPath();
-                        const dx = Math.cos(sk.angle) * sk.len * W;
-                        const dy = Math.sin(sk.angle) * sk.len * H;
-                        bx.moveTo(sk.x * W - dx/2, sk.y * H - dy/2);
-                        bx.lineTo(sk.x * W + dx/2, sk.y * H + dy/2);
-                        bx.stroke();
-                        bx.restore();
-                    }
-                }
-
-                t++;
-                requestAnimationFrame(frame);
-            }
-            frame();
-        })();
+        animate();
+    })();
     </script>
 </body>
-</html>
+</html>s
