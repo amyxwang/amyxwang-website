@@ -10,73 +10,74 @@
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Gelasio', serif; }
-        body { background: #f8f6f9; }
+        body { background: #000000; }
 
-        #three-canvas { position: fixed; top: 0; right: 0; width: 55%; height: 100%; z-index: 0; }
+        #three-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
 
         #left-panel {
             position: fixed; top: 0; left: 0; width: 45%; height: 100%;
             z-index: 10; display: flex; flex-direction: column;
             align-items: flex-start; justify-content: center;
             padding: 0 6vw;
+            pointer-events: none;
+            background: transparent;
         }
+        #left-panel > * { pointer-events: all; }
         #name {
             font-family: 'Gelasio', serif;
-            font-size: clamp(2.2rem, 4.5vw, 4.8rem);
-            font-weight: 700; color: #1a1228;
-            letter-spacing: -2px; line-height: 1.05;
-            margin-bottom: 10px;
+            font-size: clamp(4rem, 8vw, 9rem);
+            font-weight: 700; color: #ffffff;
+            letter-spacing: -3px; line-height: 0.95;
+            margin-bottom: 36px;
             opacity: 0; animation: fadeUp 1.2s ease 0.4s forwards;
+            display: flex; flex-direction: column;
         }
         #tagline {
             font-size: clamp(0.8rem, 1.1vw, 1.05rem);
-            color: rgba(80,50,120,0.5);
+            color: rgba(200,180,255,0.6);
             letter-spacing: 0.04em; line-height: 1.7;
             margin-bottom: 44px;
             opacity: 0; animation: fadeUp 1.2s ease 0.7s forwards;
         }
-        #portfolio-btn {
+        #link-btns {
+            display: flex; flex-direction: column; gap: 14px;
+            opacity: 0; animation: fadeUp 1.2s ease 1s forwards;
+        }
+        #portfolio-btn, .social-btn {
             font-family: 'Gelasio', serif;
             font-size: clamp(0.75rem, 1vw, 0.9rem);
             font-weight: 600; letter-spacing: 0.22em;
-            text-transform: uppercase; color: #f8f6f9;
-            background: #2a1a3e; border: none;
-            padding: 16px 40px; border-radius: 50px;
-            cursor: pointer;
-            opacity: 0; animation: fadeUp 1.2s ease 1s forwards;
-            transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
-            box-shadow: 0 4px 24px rgba(42,26,62,0.18);
+            text-transform: none; color: #f8f6f9;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.18);
+            padding: 14px 36px; border-radius: 50px;
+            cursor: pointer; text-decoration: none;
+            display: inline-block;
+            transition: background 0.3s, transform 0.2s, box-shadow 0.3s, border-color 0.3s;
             position: relative; overflow: hidden;
         }
-        #portfolio-btn::after {
-            content: '';
-            position: absolute; inset: 0;
-            background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%);
-            transform: translateX(-100%);
-            transition: transform 0.5s ease;
-        }
-        #portfolio-btn:hover { background: #4a2a6e; transform: translateY(-2px); box-shadow: 0 8px 32px rgba(42,26,62,0.28); }
-        #portfolio-btn:hover::after { transform: translateX(100%); }
-
-        #drag-hint {
-            position: fixed; bottom: 28px; right: 4%;
-            font-size: 0.58rem; letter-spacing: 0.26em;
-            color: rgba(120,80,160,0.28); text-transform: uppercase;
-            z-index: 10; pointer-events: none;
-            opacity: 0; animation: fadeUp 1.2s ease 2.2s forwards;
+        #portfolio-btn { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); }
+        #portfolio-btn:hover, .social-btn:hover {
+            background: rgba(255,255,255,0.22);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
         }
 
-        #divider {
-            position: fixed; top: 10%; left: 45%; width: 1px; height: 80%;
-            background: linear-gradient(to bottom, transparent, rgba(42,26,62,0.12) 30%, rgba(42,26,62,0.12) 70%, transparent);
-            z-index: 5; pointer-events: none;
-        }
+
+
+
 
         @keyframes fadeUp {
             from { opacity: 0; transform: translateY(14px); }
             to   { opacity: 1; transform: translateY(0); }
         }
 
+        #wheel-wrap { position: fixed; bottom: 12px; right: 4px; z-index: 1000; }
+        #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.4); display: block; }
+        #colorWheel:active { cursor: grabbing; }
+        .music-note { position: fixed; pointer-events: none; z-index: 999998; font-size: 16px; animation: floatNote 1.2s ease-out forwards; user-select: none; }
+        @keyframes floatNote { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-70px) scale(0.5); } }
         * { cursor: none !important; }
         #custom-cursor {
             position: fixed; pointer-events: none; z-index: 999999;
@@ -102,13 +103,15 @@
 </head>
 <body>
     <canvas id="three-canvas"></canvas>
-    <div id="divider"></div>
     <div id="left-panel">
-        <div id="name">Amy Wang</div>
-        <p id="tagline">Biology &amp; Computer Science<br>University of Alberta</p>
-        <button id="portfolio-btn">Portfolio</button>
+        <div id="name"><span>Amy</span><span>Wang</span></div>
+        <div id="link-btns">
+            <a class="social-btn" href="https://www.linkedin.com/in/amy-wang-8161652a2/" target="_blank">LinkedIn</a>
+            <a class="social-btn" href="https://github.com/amyxwang" target="_blank">GitHub</a>
+            <a id="portfolio-btn" href="about.html">Portfolio</a>
+        </div>
     </div>
-    <div id="drag-hint">drag to rotate · scroll to zoom</div>
+    <div id="wheel-wrap"><canvas id="colorWheel" width="104" height="104"></canvas></div>
     <div id="custom-cursor"></div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -117,14 +120,14 @@
         const canvas = document.getElementById('three-canvas');
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        const cW = () => Math.round(window.innerWidth * 0.55);
+        const cW = () => window.innerWidth;
         const cH = () => window.innerHeight;
         renderer.setSize(cW(), cH());
-        renderer.setClearColor(0xf8f6f9, 1);
+        renderer.setClearColor(0x000000, 1);
 
         const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(42, cW() / cH(), 0.1, 200);
-        camera.position.set(0, 0, 18);
+        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
+        camera.position.set(-4.5, 0, 18);
 
         // Soft lighting for light background
         scene.add(new THREE.AmbientLight(0xffffff, 2.2));
@@ -170,47 +173,58 @@
             return new THREE.CatmullRomCurve3(pts);
         }
 
-        // Strand material — soft translucent like the photo's wispy strands
-        function strandMat(opacity) {
-            return new THREE.MeshPhysicalMaterial({
-                color: 0xe8e0f0,
-                roughness: 0.8, metalness: 0.0,
-                transparent: true, opacity,
-                side: THREE.DoubleSide, depthWrite: false,
-            });
+        // ── Strand particles — helix backbone as particle dots ──
+        const strandDots = [];
+        const STRAND_PTS = 300; // points along each strand
+        // Strand A: reds/pinks, Strand B: blues/cyans
+        const strandAColors = [0xff2255, 0xee1144, 0xff4477, 0xdd0033, 0xff6688, 0xcc1133];
+        const strandBColors = [0x2255ff, 0x1144ee, 0x4477ff, 0x0033dd, 0x6688ff, 0x1133cc];
+        for (let strand = 0; strand < 2; strand++) {
+            const offset = strand * Math.PI;
+            const colorSet = strand === 0 ? strandAColors : strandBColors;
+            for (let i = 0; i < STRAND_PTS; i++) {
+                const t = i / STRAND_PTS;
+                const angle = t * TURNS * Math.PI * 2 + offset;
+                const y = t * HEIGHT - HEIGHT / 2;
+                const rFuzz = RADIUS + (rng() - 0.5) * 0.18;
+                const scatter = 0.08;
+                strandDots.push({
+                    x: Math.cos(angle) * rFuzz + (rng()-0.5)*scatter,
+                    y: y + (rng()-0.5)*scatter,
+                    z: Math.sin(angle) * rFuzz + (rng()-0.5)*scatter,
+                    s: 0.03 + rng() * 0.055,
+                    color: colorSet[Math.floor(rng() * colorSet.length)],
+                    op: 0.6 + rng() * 0.35,
+                });
+            }
         }
 
-        // Multiple overlapping tubes per strand — reduced segments for performance
-        [[0, RADIUS, 0.30, 0.28], [0, RADIUS*0.88, 0.20, 0.16], [0.07, RADIUS*0.95, 0.14, 0.11],
-         [Math.PI, RADIUS, 0.30, 0.28], [Math.PI, RADIUS*0.88, 0.20, 0.16], [Math.PI+0.07, RADIUS*0.95, 0.14, 0.11]
-        ].forEach(([off, r, tr, op]) => {
-            const pts = [];
-            for (let i = 0; i <= STEPS; i++) {
-                const t = i / STEPS;
-                const a = t * TURNS * Math.PI * 2 + off;
-                pts.push(new THREE.Vector3(Math.cos(a)*r, t*HEIGHT - HEIGHT/2, Math.sin(a)*r));
-            }
-            const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), STEPS, tr, 8, false);
-            dnaGroup.add(new THREE.Mesh(geo, strandMat(op)));
-        });
-
-        // ── Crossbars — one merged geometry for all rungs (fast) ──
-        const rungPositions = [];
+        // ── Crossbar particles — rungs as particle chains ──
+        const crossDots = [];
+        // Crossbars alternate between green and orange per rung
+        const crossColorSets = [
+            [0x00dd66, 0x00ee77, 0x00cc55, 0x11ff88],  // greens
+            [0xff8800, 0xffaa00, 0xff6600, 0xffbb22],  // oranges
+        ];
         for (let i = 0; i < BASE_PAIRS; i++) {
             const t = (i + 0.5) / BASE_PAIRS;
             const angle = t * TURNS * Math.PI * 2;
             const y = t * HEIGHT - HEIGHT / 2;
             const pA = new THREE.Vector3(Math.cos(angle) * RADIUS, y, Math.sin(angle) * RADIUS);
             const pB = new THREE.Vector3(Math.cos(angle + Math.PI) * RADIUS, y, Math.sin(angle + Math.PI) * RADIUS);
-            for (let k = 0; k < 3; k++) {
-                const dy = (k - 1) * 0.07;
-                const curve = new THREE.CatmullRomCurve3([
-                    new THREE.Vector3(pA.x, pA.y+dy, pA.z),
-                    new THREE.Vector3(pB.x, pB.y+dy, pB.z),
-                ]);
-                const geo = new THREE.TubeGeometry(curve, 2, 0.016, 5, false);
-                const mat = new THREE.MeshBasicMaterial({ color: 0xccbbee, transparent: true, opacity: 0.18, depthWrite: false });
-                dnaGroup.add(new THREE.Mesh(geo, mat));
+            const steps = 10 + Math.floor(rng() * 6);
+            const colorSet = crossColorSets[i % 2];
+            for (let s = 0; s <= steps; s++) {
+                const f = s / steps;
+                const scatter = 0.06;
+                crossDots.push({
+                    x: pA.x + (pB.x - pA.x) * f + (rng()-0.5)*scatter,
+                    y: pA.y + (pB.y - pA.y) * f + (rng()-0.5)*scatter,
+                    z: pA.z + (pB.z - pA.z) * f + (rng()-0.5)*scatter,
+                    s: 0.025 + rng() * 0.04,
+                    color: colorSet[Math.floor(rng() * colorSet.length)],
+                    op: 0.55 + rng() * 0.40,
+                });
             }
         }
 
@@ -278,9 +292,13 @@
             }
         }
 
-        // Build instanced meshes — one per unique color, track all for glow
+        // Track all meshes for glow
         const allInstancedMeshes = [];
-        function buildInstanced(dots, sphereDetail) {
+
+        // Track mesh groups separately for color updates
+        const strandMeshes = [], crossMeshes = [], nucleotideMeshes = [];
+
+        function buildInstancedInto(dots, sphereDetail, targetArr) {
             const groups = {};
             for (const d of dots) {
                 const key = d.color;
@@ -307,12 +325,48 @@
                 mesh.instanceMatrix.needsUpdate = true;
                 dnaGroup.add(mesh);
                 allInstancedMeshes.push(mesh);
+                targetArr.push(mesh);
             }
         }
 
-        buildInstanced(bigDots, 8);
-        buildInstanced(medDots, 6);
-        buildInstanced(tinyDots, 4);
+        buildInstancedInto(strandDots, 6, strandMeshes);
+        buildInstancedInto(crossDots, 5, crossMeshes);
+        buildInstancedInto(bigDots, 8, nucleotideMeshes);
+        buildInstancedInto(medDots, 6, nucleotideMeshes);
+        buildInstancedInto(tinyDots, 4, nucleotideMeshes);
+
+        // Expose color update function globally
+        window.updateDNAColors = function(hue) {
+            // Strand A: hue color, Strand B: complementary (hue+180)
+            const hA = hue;
+            const hB = (hue + 180) % 360;
+            const hCross1 = (hue + 90) % 360;
+            const hCross2 = (hue + 270) % 360;
+
+            strandMeshes.forEach((mesh, i) => {
+                const isB = i >= strandMeshes.length / 2;
+                const h = isB ? hB : hA;
+                const c = new THREE.Color().setHSL(h/360, 0.85, 0.55);
+                mesh.material.color.set(c);
+                mesh.material.emissive.set(c);
+            });
+            crossMeshes.forEach((mesh, i) => {
+                const h = i % 2 === 0 ? hCross1 : hCross2;
+                const c = new THREE.Color().setHSL(h/360, 0.90, 0.55);
+                mesh.material.color.set(c);
+                mesh.material.emissive.set(c);
+            });
+            nucleotideMeshes.forEach((mesh, i) => {
+                const h = (hue + i * 37) % 360;
+                const c = new THREE.Color().setHSL(h/360, 0.85, 0.55);
+                mesh.material.color.set(c);
+                mesh.material.emissive.set(c);
+            });
+        };
+
+        // Init with saved hue
+        const savedHue = parseFloat(localStorage.getItem('amyThemeHue') || '220');
+        window.updateDNAColors(savedHue);
 
         // ── Interaction: drag to rotate, scroll to zoom ──
         const cur = document.getElementById('custom-cursor');
@@ -343,8 +397,7 @@
         window.addEventListener('mousemove', e => {
             cur.style.left = e.clientX + 'px';
             cur.style.top  = e.clientY + 'px';
-            const rightStart = window.innerWidth * 0.45;
-            mouse.x = ((e.clientX - rightStart) / (window.innerWidth * 0.55)) * 2 - 1;
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
             mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
             if (isDragging) {
                 velX = (e.movementY || 0) * 0.009;
@@ -380,12 +433,12 @@
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(cW(), cH());
-            camera.aspect = cW() / cH();
         });
 
-        document.getElementById('portfolio-btn').addEventListener('click', () => {
+        document.getElementById('portfolio-btn').addEventListener('click', (e) => {
+            e.preventDefault();
             const flash = document.createElement('div');
-            flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;opacity:0;pointer-events:none;transition:opacity 0.4s ease;';
+            flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;opacity:0;pointer-events:none;transition:opacity 0.4s ease;';
             document.body.appendChild(flash);
             requestAnimationFrame(() => { flash.style.opacity = '1'; });
             setTimeout(() => { window.location.href = 'about.html'; }, 420);
@@ -424,5 +477,75 @@
         animate();
     })();
     </script>
+    <script>
+    // ── Colour Wheel ──
+    (function(){
+        const wc = document.getElementById('colorWheel');
+        const wx = wc.getContext('2d');
+        const S=104, CX=52, CY=52, R=50;
+        let rot = (parseFloat(localStorage.getItem('amyThemeHue')||'220')/360)*Math.PI*2;
+        let drag=false, lastA=0, hover=false, sraf=null, lnt=0;
+
+        function drawW(){
+            wx.clearRect(0,0,S,S);
+            for(let i=0;i<360;i++){
+                const a0=(i/360)*Math.PI*2+rot, a1=((i+1)/360)*Math.PI*2+rot;
+                wx.beginPath(); wx.moveTo(CX,CY); wx.arc(CX,CY,R,a0,a1); wx.closePath();
+                wx.fillStyle=`hsl(${i},80%,45%)`; wx.fill();
+            }
+            wx.beginPath(); wx.arc(CX,CY,R*0.28,0,Math.PI*2); wx.fillStyle='#111'; wx.fill();
+        }
+
+        function applyHue(h){
+            h=((h%360)+360)%360;
+            localStorage.setItem('amyThemeHue', h);
+            if(window.updateDNAColors) window.updateDNAColors(h);
+        }
+
+        function spawnNote(){
+            const rc=wc.getBoundingClientRect();
+            const n=document.createElement('div'); n.className='music-note';
+            const ns=['♩','♪','♫','♬'];
+            const h=parseFloat(localStorage.getItem('amyThemeHue'))||220;
+            n.textContent=ns[Math.floor(Math.random()*ns.length)];
+            n.style.cssText=`color:hsla(${h},80%,65%,0.9);left:${rc.left+rc.width/2+(Math.random()*16-8)}px;top:${rc.top-4}px;font-size:${11+Math.random()*7}px`;
+            document.body.appendChild(n); setTimeout(()=>n.remove(),1200);
+        }
+
+        function spin(){
+            if(!hover||drag){sraf=null;return;}
+            rot+=0.012; drawW();
+            applyHue((rot/(Math.PI*2))*360);
+            const n=Date.now(); if(n-lnt>200){spawnNote();lnt=n;}
+            sraf=requestAnimationFrame(spin);
+        }
+
+        wc.addEventListener('mouseenter',()=>{hover=true; if(!sraf)sraf=requestAnimationFrame(spin);});
+        wc.addEventListener('mouseleave',()=>{hover=false;});
+
+        function getA(e){
+            const rc=wc.getBoundingClientRect();
+            const cx=e.touches?e.touches[0].clientX:e.clientX;
+            const cy=e.touches?e.touches[0].clientY:e.clientY;
+            return Math.atan2(cy-rc.top-rc.height/2, cx-rc.left-rc.width/2);
+        }
+        wc.addEventListener('mousedown',e=>{drag=true;lastA=getA(e);});
+        wc.addEventListener('touchstart',e=>{drag=true;hover=false;lastA=getA(e);e.preventDefault();},{passive:false});
+        window.addEventListener('mouseup',()=>{drag=false;if(hover&&!sraf)sraf=requestAnimationFrame(spin);});
+        window.addEventListener('touchend',()=>{drag=false;});
+        function onMove(e){
+            if(!drag)return;
+            let a=getA(e),d=a-lastA;
+            if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2;
+            rot+=d; lastA=a; drawW();
+            applyHue((rot/(Math.PI*2))*360);
+            if(e.preventDefault)e.preventDefault();
+        }
+        window.addEventListener('mousemove',onMove);
+        window.addEventListener('touchmove',onMove,{passive:false});
+
+        drawW();
+    })();
+    </script>
 </body>
-</html>s
+</html>
