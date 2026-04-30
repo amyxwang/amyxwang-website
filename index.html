@@ -7,12 +7,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Cormorant+Upright:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Gelasio', serif; }
         body { background: #000000; }
 
-        #three-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        #bg-depth { position: fixed; inset: 0; z-index: 0;
+            background: radial-gradient(ellipse at 68% 50%, #130825 0%, #080318 45%, #000000 100%); }
+        #depth-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+        #three-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
 
         #left-panel {
             position: fixed; top: 0; left: 0; width: 45%; height: 100%;
@@ -24,13 +28,19 @@
         }
         #left-panel > * { pointer-events: all; }
         #name {
-            font-family: 'Gelasio', serif;
-            font-size: clamp(4rem, 8vw, 9rem);
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(6rem, 12vw, 14rem);
             font-weight: 700; color: #ffffff;
-            letter-spacing: -3px; line-height: 0.95;
+            letter-spacing: 2px; line-height: 0.95;
             margin-bottom: 36px;
             opacity: 0; animation: fadeUp 1.2s ease 0.4s forwards;
             display: flex; flex-direction: column;
+            text-shadow:
+                0 1px 0 rgba(255,255,255,0.08),
+                0 4px 8px rgba(0,0,0,0.95),
+                0 8px 20px rgba(0,0,0,0.85),
+                0 16px 40px rgba(0,0,0,0.7),
+                0 0 80px rgba(140,100,255,0.18);
         }
         #tagline {
             font-size: clamp(0.8rem, 1.1vw, 1.05rem);
@@ -44,9 +54,10 @@
             opacity: 0; animation: fadeUp 1.2s ease 1s forwards;
         }
         #portfolio-btn, .social-btn {
-            font-family: 'Gelasio', serif;
-            font-size: clamp(0.75rem, 1vw, 0.9rem);
-            font-weight: 600; letter-spacing: 0.22em;
+            font-family: 'Cormorant Upright', serif;
+            font-style: italic;
+            font-size: clamp(1rem, 1.3vw, 1.2rem);
+            font-weight: 600; letter-spacing: 0.12em;
             text-transform: none; color: #f8f6f9;
             background: rgba(255,255,255,0.08);
             border: 1px solid rgba(255,255,255,0.18);
@@ -57,11 +68,26 @@
             position: relative; overflow: hidden;
         }
         #portfolio-btn { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); }
+        #portfolio-btn, .social-btn {
+            box-shadow:
+                0 2px 0 rgba(255,255,255,0.06) inset,
+                0 -1px 0 rgba(0,0,0,0.4) inset,
+                0 4px 8px rgba(0,0,0,0.8),
+                0 8px 24px rgba(0,0,0,0.6),
+                0 16px 48px rgba(0,0,0,0.4);
+            text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 2px 12px rgba(0,0,0,0.7);
+        }
         #portfolio-btn:hover, .social-btn:hover {
             background: rgba(255,255,255,0.22);
             border-color: rgba(255,255,255,0.5);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            transform: translateY(-3px);
+            box-shadow:
+                0 2px 0 rgba(255,255,255,0.10) inset,
+                0 -1px 0 rgba(0,0,0,0.4) inset,
+                0 6px 12px rgba(0,0,0,0.9),
+                0 12px 32px rgba(0,0,0,0.7),
+                0 24px 60px rgba(0,0,0,0.4),
+                0 0 40px rgba(160,120,255,0.12);
         }
 
 
@@ -102,6 +128,7 @@
     </style>
 </head>
 <body>
+    <div id="bg-depth"></div>
     <canvas id="three-canvas"></canvas>
     <div id="left-panel">
         <div id="name"><span>Amy</span><span>Wang</span></div>
@@ -114,16 +141,49 @@
     <div id="wheel-wrap"><canvas id="colorWheel" width="104" height="104"></canvas></div>
     <div id="custom-cursor"></div>
 
+    <canvas id="depth-canvas"></canvas>
+    <script>
+    (function(){
+        const dc = document.getElementById('depth-canvas');
+        const dx = dc.getContext('2d');
+        function resize(){ dc.width=window.innerWidth; dc.height=window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        const orbs = [
+            { x:0.15, y:0.5,  r:320, hue:260, phase:0,    speed:0.003, drift: 0.00005 },
+            { x:0.72, y:0.3,  r:280, hue:220, phase:1.2,  speed:0.004, drift:-0.00004 },
+            { x:0.55, y:0.75, r:240, hue:280, phase:2.5,  speed:0.003, drift: 0.00006 },
+            { x:0.85, y:0.6,  r:200, hue:200, phase:0.8,  speed:0.005, drift:-0.00003 },
+            { x:0.3,  y:0.2,  r:180, hue:300, phase:3.1,  speed:0.004, drift: 0.00004 },
+            { x:0.6,  y:0.9,  r:160, hue:240, phase:1.8,  speed:0.006, drift:-0.00005 },
+        ];
+        let t = 0;
+        function frame(){
+            dx.clearRect(0,0,dc.width,dc.height);
+            for(const o of orbs){
+                o.x += o.drift; if(o.x<-0.2)o.x=1.2; if(o.x>1.2)o.x=-0.2;
+                const alpha = 0.12 + 0.08*(0.5+0.5*Math.sin(t*o.speed+o.phase));
+                const g = dx.createRadialGradient(o.x*dc.width,o.y*dc.height,0,o.x*dc.width,o.y*dc.height,o.r);
+                g.addColorStop(0,   `hsla(${o.hue},70%,35%,${alpha})`);
+                g.addColorStop(0.5, `hsla(${o.hue},60%,20%,${alpha*0.4})`);
+                g.addColorStop(1,   `hsla(${o.hue},50%,10%,0)`);
+                dx.beginPath(); dx.arc(o.x*dc.width,o.y*dc.height,o.r,0,Math.PI*2);
+                dx.fillStyle=g; dx.fill();
+            }
+            t++; requestAnimationFrame(frame);
+        }
+        frame();
+    })();
+    </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
     (function() {
         const canvas = document.getElementById('three-canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         const cW = () => window.innerWidth;
         const cH = () => window.innerHeight;
         renderer.setSize(cW(), cH());
-        renderer.setClearColor(0x000000, 1);
+        renderer.setClearColor(0x000000, 0);
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
@@ -173,59 +233,49 @@
             return new THREE.CatmullRomCurve3(pts);
         }
 
-        // ── Strand particles — helix backbone as particle dots ──
-        const strandDots = [];
-        const STRAND_PTS = 300; // points along each strand
-        // Strand A: reds/pinks, Strand B: blues/cyans
-        const strandAColors = [0xff2255, 0xee1144, 0xff4477, 0xdd0033, 0xff6688, 0xcc1133];
-        const strandBColors = [0x2255ff, 0x1144ee, 0x4477ff, 0x0033dd, 0x6688ff, 0x1133cc];
-        for (let strand = 0; strand < 2; strand++) {
-            const offset = strand * Math.PI;
-            const colorSet = strand === 0 ? strandAColors : strandBColors;
-            for (let i = 0; i < STRAND_PTS; i++) {
-                const t = i / STRAND_PTS;
-                const angle = t * TURNS * Math.PI * 2 + offset;
-                const y = t * HEIGHT - HEIGHT / 2;
-                const rFuzz = RADIUS + (rng() - 0.5) * 0.18;
-                const scatter = 0.08;
-                strandDots.push({
-                    x: Math.cos(angle) * rFuzz + (rng()-0.5)*scatter,
-                    y: y + (rng()-0.5)*scatter,
-                    z: Math.sin(angle) * rFuzz + (rng()-0.5)*scatter,
-                    s: 0.03 + rng() * 0.055,
-                    color: colorSet[Math.floor(rng() * colorSet.length)],
-                    op: 0.6 + rng() * 0.35,
-                });
+        // ── Backbone strands as tubes ──
+        const strandMeshesRef = [];
+        const crossMeshesRef = [];
+
+        function buildTube(angleOffset, radius, tubeR, color, opacity) {
+            const pts = [];
+            for (let i = 0; i <= STEPS; i++) {
+                const t = i / STEPS;
+                const a = t * TURNS * Math.PI * 2 + angleOffset;
+                pts.push(new THREE.Vector3(Math.cos(a)*radius, t*HEIGHT - HEIGHT/2, Math.sin(a)*radius));
             }
+            const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), STEPS, tubeR, 8, false);
+            const mat = new THREE.MeshLambertMaterial({
+                color, emissive: new THREE.Color(color), emissiveIntensity: 0,
+                transparent: true, opacity, depthWrite: false,
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            dnaGroup.add(mesh);
+            strandMeshesRef.push(mesh);
         }
 
-        // ── Crossbar particles — rungs as particle chains ──
-        const crossDots = [];
-        // Crossbars alternate between green and orange per rung
-        const crossColorSets = [
-            [0x00dd66, 0x00ee77, 0x00cc55, 0x11ff88],  // greens
-            [0xff8800, 0xffaa00, 0xff6600, 0xffbb22],  // oranges
-        ];
+        buildTube(0,       RADIUS,     0.10, 0xff2255, 0.90);
+        buildTube(0,       RADIUS*0.9, 0.05, 0xff4477, 0.50);
+        buildTube(Math.PI, RADIUS,     0.10, 0x2255ff, 0.90);
+        buildTube(Math.PI, RADIUS*0.9, 0.05, 0x4477ff, 0.50);
+
+        // ── Crossbars as tubes ──
         for (let i = 0; i < BASE_PAIRS; i++) {
             const t = (i + 0.5) / BASE_PAIRS;
             const angle = t * TURNS * Math.PI * 2;
             const y = t * HEIGHT - HEIGHT / 2;
             const pA = new THREE.Vector3(Math.cos(angle) * RADIUS, y, Math.sin(angle) * RADIUS);
             const pB = new THREE.Vector3(Math.cos(angle + Math.PI) * RADIUS, y, Math.sin(angle + Math.PI) * RADIUS);
-            const steps = 10 + Math.floor(rng() * 6);
-            const colorSet = crossColorSets[i % 2];
-            for (let s = 0; s <= steps; s++) {
-                const f = s / steps;
-                const scatter = 0.06;
-                crossDots.push({
-                    x: pA.x + (pB.x - pA.x) * f + (rng()-0.5)*scatter,
-                    y: pA.y + (pB.y - pA.y) * f + (rng()-0.5)*scatter,
-                    z: pA.z + (pB.z - pA.z) * f + (rng()-0.5)*scatter,
-                    s: 0.025 + rng() * 0.04,
-                    color: colorSet[Math.floor(rng() * colorSet.length)],
-                    op: 0.55 + rng() * 0.40,
-                });
-            }
+            const color = i % 2 === 0 ? 0x00dd66 : 0xff8800;
+            const curve = new THREE.CatmullRomCurve3([pA, pB]);
+            const geo = new THREE.TubeGeometry(curve, 2, 0.04, 6, false);
+            const mat = new THREE.MeshLambertMaterial({
+                color, emissive: new THREE.Color(color), emissiveIntensity: 0,
+                transparent: true, opacity: 0.80, depthWrite: false,
+            });
+            const mesh = new THREE.Mesh(geo, mat);
+            dnaGroup.add(mesh);
+            crossMeshesRef.push(mesh);
         }
 
         // ── Dots via InstancedMesh — one draw call per color group ──
@@ -243,7 +293,7 @@
                 const sa = angle + strand * Math.PI;
 
                 // Big dots
-                const bigCount = 1 + Math.floor(rng() * 3);
+                const bigCount = 3 + Math.floor(rng() * 4);
                 for (let d = 0; d < bigCount; d++) {
                     const frac = 0.1 + rng() * 0.8;
                     const roll = rng();
@@ -259,7 +309,7 @@
                 }
 
                 // Medium dots
-                const medCount = 3 + Math.floor(rng() * 4);
+                const medCount = 6 + Math.floor(rng() * 6);
                 for (let d = 0; d < medCount; d++) {
                     const frac = 0.05 + rng() * 0.95;
                     const roll = rng();
@@ -275,7 +325,7 @@
                 }
 
                 // Tiny dots
-                const tinyCount = 5 + Math.floor(rng() * 5);
+                const tinyCount = 10 + Math.floor(rng() * 8);
                 for (let d = 0; d < tinyCount; d++) {
                     const spread = RADIUS * 1.2;
                     const roll = rng();
@@ -329,44 +379,48 @@
             }
         }
 
-        buildInstancedInto(strandDots, 6, strandMeshes);
-        buildInstancedInto(crossDots, 5, crossMeshes);
         buildInstancedInto(bigDots, 8, nucleotideMeshes);
         buildInstancedInto(medDots, 6, nucleotideMeshes);
         buildInstancedInto(tinyDots, 4, nucleotideMeshes);
 
-        // Expose color update function globally
+        // Smooth color lerp system
+        const savedHue = parseFloat(localStorage.getItem('amyThemeHue') || '220');
+        let currentHue = savedHue;
+        let targetHue = savedHue;
+
         window.updateDNAColors = function(hue) {
-            // Strand A: hue color, Strand B: complementary (hue+180)
+            targetHue = hue;
+        };
+
+        function applyDNAColors(hue) {
             const hA = hue;
             const hB = (hue + 180) % 360;
-            const hCross1 = (hue + 90) % 360;
-            const hCross2 = (hue + 270) % 360;
+            const hC1 = (hue + 90) % 360;
+            const hC2 = (hue + 270) % 360;
+            const total = nucleotideMeshes.length;
 
-            strandMeshes.forEach((mesh, i) => {
-                const isB = i >= strandMeshes.length / 2;
-                const h = isB ? hB : hA;
-                const c = new THREE.Color().setHSL(h/360, 0.85, 0.55);
+            strandMeshesRef.forEach((mesh, i) => {
+                const h = i < 2 ? hA : hB;
+                const l = i % 2 === 0 ? 0.55 : 0.65;
+                const c = new THREE.Color().setHSL(h/360, 0.85, l);
                 mesh.material.color.set(c);
                 mesh.material.emissive.set(c);
             });
-            crossMeshes.forEach((mesh, i) => {
-                const h = i % 2 === 0 ? hCross1 : hCross2;
+            crossMeshesRef.forEach((mesh, i) => {
+                const h = i % 2 === 0 ? hC1 : hC2;
                 const c = new THREE.Color().setHSL(h/360, 0.90, 0.55);
                 mesh.material.color.set(c);
                 mesh.material.emissive.set(c);
             });
             nucleotideMeshes.forEach((mesh, i) => {
-                const h = (hue + i * 37) % 360;
-                const c = new THREE.Color().setHSL(h/360, 0.85, 0.55);
+                const h = ((hue + i * 37) % 360 + 360) % 360;
+                const c = new THREE.Color().setHSL(h/360, 0.90, 0.55);
                 mesh.material.color.set(c);
                 mesh.material.emissive.set(c);
             });
-        };
+        }
 
-        // Init with saved hue
-        const savedHue = parseFloat(localStorage.getItem('amyThemeHue') || '220');
-        window.updateDNAColors(savedHue);
+        applyDNAColors(savedHue);
 
         // ── Interaction: drag to rotate, scroll to zoom ──
         const cur = document.getElementById('custom-cursor');
@@ -460,6 +514,14 @@
             dnaGroup.position.y = Math.sin(autoAngle * 0.4) * 0.18;
             autoAngle += 0.003;
 
+            // Smoothly lerp hue toward target
+            let diff = targetHue - currentHue;
+            if (diff > 180) diff -= 360;
+            if (diff < -180) diff += 360;
+            currentHue += diff * 0.06;
+            currentHue = ((currentHue % 360) + 360) % 360;
+            applyDNAColors(currentHue);
+
             // Raycast hover every frame (cheap since instanced)
             raycaster.setFromCamera(mouse, camera);
             const hits = raycaster.intersectObjects(allInstancedMeshes, false);
@@ -467,9 +529,15 @@
             targetGlow = isHovering ? 0.55 : 0;
             currentGlow += (targetGlow - currentGlow) * 0.08;
 
-            // Apply emissive glow to all dot meshes
+            // Apply emissive glow to all meshes
             for (const mesh of allInstancedMeshes) {
                 mesh.material.emissiveIntensity = currentGlow;
+            }
+            for (const mesh of strandMeshesRef) {
+                mesh.material.emissiveIntensity = currentGlow * 0.4;
+            }
+            for (const mesh of crossMeshesRef) {
+                mesh.material.emissiveIntensity = currentGlow * 0.5;
             }
 
             renderer.render(scene, camera);
