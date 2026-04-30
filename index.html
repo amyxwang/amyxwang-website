@@ -6,614 +6,345 @@
     <title>Amy Wang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Cormorant+Upright:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Gelasio', serif; }
-        body { background: #000000; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Fira Code', monospace; }
 
-        #bg-depth { position: fixed; inset: 0; z-index: 0;
-            background: radial-gradient(ellipse at 68% 50%, #130825 0%, #080318 45%, #000000 100%); }
+        #bg-depth { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse at 68% 50%, #130825 0%, #080318 45%, #000 100%); }
         #depth-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-        #three-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
+        #three-canvas  { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 
-        #left-panel {
-            position: fixed; top: 0; left: 0; width: 45%; height: 100%;
-            z-index: 10; display: flex; flex-direction: column;
-            align-items: flex-start; justify-content: center;
-            padding: 0 6vw;
-            pointer-events: none;
-            background: transparent;
-        }
-        #left-panel > * { pointer-events: all; }
-        #name {
-            font-family: 'Dancing Script', cursive;
-            font-size: clamp(6rem, 12vw, 14rem);
-            font-weight: 700; color: #ffffff;
-            letter-spacing: 2px; line-height: 0.95;
-            margin-bottom: 36px;
-            opacity: 0; animation: fadeUp 1.2s ease 0.4s forwards;
-            display: flex; flex-direction: column;
-            text-shadow:
-                0 1px 0 rgba(255,255,255,0.08),
-                0 4px 8px rgba(0,0,0,0.95),
-                0 8px 20px rgba(0,0,0,0.85),
-                0 16px 40px rgba(0,0,0,0.7),
-                0 0 80px rgba(140,100,255,0.18);
-        }
-        #tagline {
-            font-size: clamp(0.8rem, 1.1vw, 1.05rem);
-            color: rgba(200,180,255,0.6);
-            letter-spacing: 0.04em; line-height: 1.7;
-            margin-bottom: 44px;
-            opacity: 0; animation: fadeUp 1.2s ease 0.7s forwards;
-        }
-        #link-btns {
-            display: flex; flex-direction: column; gap: 14px;
-            opacity: 0; animation: fadeUp 1.2s ease 1s forwards;
-        }
-        #portfolio-btn, .social-btn {
-            font-family: 'Cormorant Upright', serif;
-            font-style: italic;
-            font-size: clamp(1rem, 1.3vw, 1.2rem);
-            font-weight: 600; letter-spacing: 0.12em;
-            text-transform: none; color: #f8f6f9;
-            background: rgba(255,255,255,0.08);
-            border: 1px solid rgba(255,255,255,0.18);
-            padding: 14px 36px; border-radius: 50px;
-            cursor: pointer; text-decoration: none;
-            display: inline-block;
-            transition: background 0.3s, transform 0.2s, box-shadow 0.3s, border-color 0.3s;
-            position: relative; overflow: hidden;
-        }
-        #portfolio-btn { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); }
-        #portfolio-btn, .social-btn {
-            box-shadow:
-                0 2px 0 rgba(255,255,255,0.06) inset,
-                0 -1px 0 rgba(0,0,0,0.4) inset,
-                0 4px 8px rgba(0,0,0,0.8),
-                0 8px 24px rgba(0,0,0,0.6),
-                0 16px 48px rgba(0,0,0,0.4);
-            text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 2px 12px rgba(0,0,0,0.7);
-        }
-        #portfolio-btn:hover, .social-btn:hover {
-            background: rgba(255,255,255,0.22);
-            border-color: rgba(255,255,255,0.5);
-            transform: translateY(-3px);
-            box-shadow:
-                0 2px 0 rgba(255,255,255,0.10) inset,
-                0 -1px 0 rgba(0,0,0,0.4) inset,
-                0 6px 12px rgba(0,0,0,0.9),
-                0 12px 32px rgba(0,0,0,0.7),
-                0 24px 60px rgba(0,0,0,0.4),
-                0 0 40px rgba(160,120,255,0.12);
-        }
+        #left-panel { position: fixed; top: 0; left: 0; width: 45%; height: 100%; z-index: 10; display: flex; align-items: center; justify-content: center; }
 
+        #vscode { width: clamp(300px, 36vw, 420px); background: #1e1e1e; border: 1px solid #333; border-radius: 10px; overflow: visible; box-shadow: 0 24px 80px rgba(0,0,0,0.9); animation: fadeUp 1s ease 0.3s both; position: relative; }
+        @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
 
+        #title-bar { background: #2d2d2d; border-radius: 10px 10px 0 0; padding: 9px 14px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #3a3a3a; }
+        .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+        .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+        #win-title { color: #666; font-size: 11px; margin-left: 10px; }
 
+        #menu-bar { background: #252526; padding: 0 8px; display: flex; align-items: center; border-bottom: 1px solid #333; position: relative; }
+        .menu-item { padding: 5px 11px; font-size: 12px; color: #ccc; cursor: pointer; border-radius: 3px; user-select: none; }
+        .menu-item:hover { background: #3c3c3c; }
+        .menu-item.dim { color: #555; cursor: default; }
+        .menu-item.dim:hover { background: none; }
 
+        #dropdown { display: none; position: absolute; top: 100%; left: 0; background: #252526; border: 1px solid #454545; border-radius: 5px; width: 240px; z-index: 200; box-shadow: 0 8px 32px rgba(0,0,0,0.8); font-size: 12px; }
+        #dropdown.open { display: block; }
+        .dd-item { padding: 6px 16px; color: #555; display: flex; justify-content: space-between; user-select: none; }
+        .dd-sep { border-top: 1px solid #3a3a3a; margin: 3px 0; }
+        .dd-label { padding: 5px 12px 2px; font-size: 10px; color: #555; letter-spacing: 0.1em; }
+        .dd-file { padding: 6px 16px; color: #4fc3f7; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .dd-file:hover { background: #094771; color: #fff; }
+        .dd-file.locked { color: #555; cursor: not-allowed; }
+        .dd-file.locked:hover { background: #1e1e1e; color: #555; }
+        .dd-badge { color: #e2b96f; font-size: 10px; }
 
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
+        #tab-bar { display: none; background: #2d2d2d; border-bottom: 1px solid #333; }
+        #tab-bar.show { display: flex; }
+        .tab { padding: 6px 16px; font-size: 12px; color: #ccc; background: #1e1e1e; border-top: 1px solid #4fc3f7; display: flex; align-items: center; gap: 6px; }
+        .tab .tbadge { color: #e2b96f; font-size: 10px; }
+        .tab .tx { color: #555; margin-left: 4px; }
 
-        #wheel-wrap { position: fixed; bottom: 12px; right: 4px; z-index: 1000; }
-        #colorWheel { width: 52px; height: 52px; border-radius: 50%; cursor: grab; box-shadow: 0 2px 12px rgba(0,0,0,0.4); display: block; }
-        #colorWheel:active { cursor: grabbing; }
-        .music-note { position: fixed; pointer-events: none; z-index: 999998; font-size: 16px; animation: floatNote 1.2s ease-out forwards; user-select: none; }
-        @keyframes floatNote { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-70px) scale(0.5); } }
+        #empty-state { padding: 44px 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #444; font-size: 12px; text-align: center; }
+
+        #code-body { display: none; padding: 8px 0; }
+        #code-body.show { display: block; }
+
+        .cl { display: flex; align-items: baseline; padding: 1px 16px 1px 0; white-space: nowrap; font-size: 13px; line-height: 1.85; }
+        .cl:hover { background: rgba(255,255,255,0.03); }
+        .cl.hl { background: rgba(255,255,255,0.06); }
+        .ln { min-width: 38px; text-align: right; padding-right: 18px; color: #444; user-select: none; font-size: 12px; flex-shrink: 0; }
+        .cm { color: var(--c1, #6a9955); font-style: italic; }
+        .fn { color: var(--c2, #dcdcaa); }
+        .op { color: var(--c2, #dcdcaa); }
+        .cursor { color: var(--c2, #dcdcaa); animation: blink 1s step-end infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+        a.cl-link { text-decoration: none; display: inline; }
+        a#link-portfolio .fn, a#link-portfolio .op { color: var(--lp, #ff5370); }
+        a#link-linkedin  .fn, a#link-linkedin  .op { color: var(--ll, #4fc3f7); }
+        a#link-github    .fn, a#link-github    .op { color: var(--lg, #69f0ae); }
+        a#link-portfolio:hover .fn, a#link-portfolio:hover .op { color: #fff; text-shadow: 0 0 10px var(--lp, #ff5370); }
+        a#link-linkedin:hover  .fn, a#link-linkedin:hover  .op { color: #fff; text-shadow: 0 0 10px var(--ll, #4fc3f7); }
+        a#link-github:hover    .fn, a#link-github:hover    .op { color: #fff; text-shadow: 0 0 10px var(--lg, #69f0ae); }
+
+        #wheel-wrap { position: fixed; bottom: 14px; right: 6px; z-index: 1000; }
+        #colorWheel { width: 52px; height: 52px; border-radius: 50%; display: block; cursor: grab; box-shadow: 0 2px 14px rgba(0,0,0,0.5); }
+
         * { cursor: none !important; }
-        #custom-cursor {
-            position: fixed; pointer-events: none; z-index: 999999;
-            width: 10px; height: 10px; border-radius: 50%;
-            background: rgba(140,80,180,0.8);
-            transform: translate(-50%,-50%);
-            box-shadow: 0 0 8px 3px rgba(140,80,180,0.3);
-            transition: transform 0.12s, box-shadow 0.2s, background 0.2s;
-        }
-        #custom-cursor.drag { transform: translate(-50%,-50%) scale(1.5); }
-        #custom-cursor.glow {
-            background: rgba(220,120,80,0.9);
-            box-shadow: 0 0 16px 6px rgba(220,120,80,0.5);
-            transform: translate(-50%,-50%) scale(1.3);
-        }
+        #cursor { position: fixed; z-index: 99999; pointer-events: none; width: 10px; height: 10px; border-radius: 50%; background: rgba(140,80,180,0.85); transform: translate(-50%,-50%); box-shadow: 0 0 8px 3px rgba(140,80,180,0.3); transition: transform 0.1s, box-shadow 0.15s; }
+        #cursor.glow { background: rgba(220,130,80,0.9); box-shadow: 0 0 14px 5px rgba(220,130,80,0.45); transform: translate(-50%,-50%) scale(1.4); }
 
-        @media (max-width: 700px) {
-            #three-canvas { width: 100%; height: 55%; top: auto; bottom: 0; }
-            #left-panel { width: 100%; height: 45%; top: 0; padding: 8vw; justify-content: flex-end; }
-            #divider { display: none; }
-        }
+        .mnote { position: fixed; pointer-events: none; z-index: 9999; font-size: 15px; animation: floatUp 1.2s ease-out forwards; }
+        @keyframes floatUp { to { opacity: 0; transform: translateY(-60px) scale(0.5); } }
     </style>
 </head>
 <body>
-    <div id="bg-depth"></div>
-    <canvas id="three-canvas"></canvas>
-    <div id="left-panel">
-        <div id="name"><span>Amy</span><span>Wang</span></div>
-        <div id="link-btns">
-            <a class="social-btn" href="https://www.linkedin.com/in/amy-wang-8161652a2/" target="_blank">LinkedIn</a>
-            <a class="social-btn" href="https://github.com/amyxwang" target="_blank">GitHub</a>
-            <a id="portfolio-btn" href="about.html">Portfolio</a>
+
+<div id="bg-depth"></div>
+<canvas id="depth-canvas"></canvas>
+<canvas id="three-canvas"></canvas>
+<div id="cursor"></div>
+<div id="wheel-wrap"><canvas id="colorWheel" width="104" height="104"></canvas></div>
+
+<div id="left-panel">
+    <div id="vscode">
+        <div id="title-bar">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span id="win-title">Amy Wang</span>
+        </div>
+        <div id="menu-bar">
+            <div class="menu-item" id="file-btn">File</div>
+            <div class="menu-item dim">Edit</div>
+            <div class="menu-item dim">View</div>
+            <div class="menu-item dim">Help</div>
+            <div id="dropdown">
+                <div class="dd-item">New File <span>Ctrl+N</span></div>
+                <div class="dd-sep"></div>
+                <div class="dd-item">Open Folder...</div>
+                <div class="dd-sep"></div>
+                <div class="dd-label">RECENT</div>
+                <div class="dd-file" id="open-file-btn"><span class="dd-badge">JS</span> Amy_Wang(0827).js</div>
+                <div class="dd-file locked" title="Access denied"><span class="dd-badge">JS</span> DNA_structure.js <span style="margin-left:auto;font-size:10px;">🔒</span></div>
+            </div>
+        </div>
+        <div id="tab-bar">
+            <div class="tab"><span class="tbadge">JS</span> Amy_Wang(0827).js <span class="tx">×</span></div>
+        </div>
+        <div id="empty-state">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#3a3a3a" stroke-width="1.2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+            click File to open a file
+        </div>
+        <div id="code-body">
+            <div class="cl"><span class="ln">1</span><span class="cm"># Amy Wang</span></div>
+            <div class="cl"><span class="ln">2</span></div>
+            <div class="cl"><span class="ln">3</span><span class="cm"># Last Update: 2026-04-30</span></div>
+            <div class="cl"><span class="ln">4</span></div>
+            <div class="cl"><span class="ln">5</span><span class="cm"># Main Page</span></div>
+            <div class="cl hl"><span class="ln">6</span><a class="cl-link" id="link-portfolio" href="about.html"><span class="fn">amy</span><span class="op">.</span><span class="fn">portfolio</span><span class="op">();</span></a></div>
+            <div class="cl"><span class="ln">7</span></div>
+            <div class="cl"><span class="ln">8</span><span class="cm"># Social Links</span></div>
+            <div class="cl"><span class="ln">9</span><a class="cl-link" id="link-linkedin" href="https://www.linkedin.com/in/amy-wang-8161652a2/" target="_blank"><span class="fn">amy</span><span class="op">.</span><span class="fn">linkedin</span><span class="op">();</span></a></div>
+            <div class="cl"><span class="ln">10</span><a class="cl-link" id="link-github" href="https://github.com/amyxwang" target="_blank"><span class="fn">amy</span><span class="op">.</span><span class="fn">github</span><span class="op">();</span></a></div>
+            <div class="cl"><span class="ln">11</span><span class="cursor">█</span></div>
         </div>
     </div>
-    <div id="wheel-wrap"><canvas id="colorWheel" width="104" height="104"></canvas></div>
-    <div id="custom-cursor"></div>
+</div>
 
-    <canvas id="depth-canvas"></canvas>
-    <script>
-    (function(){
-        const dc = document.getElementById('depth-canvas');
-        const dx = dc.getContext('2d');
-        function resize(){ dc.width=window.innerWidth; dc.height=window.innerHeight; }
-        window.addEventListener('resize', resize); resize();
-        const orbs = [
-            { x:0.15, y:0.5,  r:320, hue:260, phase:0,    speed:0.003, drift: 0.00005 },
-            { x:0.72, y:0.3,  r:280, hue:220, phase:1.2,  speed:0.004, drift:-0.00004 },
-            { x:0.55, y:0.75, r:240, hue:280, phase:2.5,  speed:0.003, drift: 0.00006 },
-            { x:0.85, y:0.6,  r:200, hue:200, phase:0.8,  speed:0.005, drift:-0.00003 },
-            { x:0.3,  y:0.2,  r:180, hue:300, phase:3.1,  speed:0.004, drift: 0.00004 },
-            { x:0.6,  y:0.9,  r:160, hue:240, phase:1.8,  speed:0.006, drift:-0.00005 },
-        ];
-        let t = 0;
-        function frame(){
-            dx.clearRect(0,0,dc.width,dc.height);
-            for(const o of orbs){
-                o.x += o.drift; if(o.x<-0.2)o.x=1.2; if(o.x>1.2)o.x=-0.2;
-                const alpha = 0.12 + 0.08*(0.5+0.5*Math.sin(t*o.speed+o.phase));
-                const g = dx.createRadialGradient(o.x*dc.width,o.y*dc.height,0,o.x*dc.width,o.y*dc.height,o.r);
-                g.addColorStop(0,   `hsla(${o.hue},70%,35%,${alpha})`);
-                g.addColorStop(0.5, `hsla(${o.hue},60%,20%,${alpha*0.4})`);
-                g.addColorStop(1,   `hsla(${o.hue},50%,10%,0)`);
-                dx.beginPath(); dx.arc(o.x*dc.width,o.y*dc.height,o.r,0,Math.PI*2);
-                dx.fillStyle=g; dx.fill();
-            }
-            t++; requestAnimationFrame(frame);
+<script>
+(function(){
+    const dc=document.getElementById('depth-canvas'), dx=dc.getContext('2d');
+    function resize(){ dc.width=innerWidth; dc.height=innerHeight; }
+    window.addEventListener('resize',resize); resize();
+    const orbs=[
+        {x:.15,y:.50,r:320,hue:260,ph:0,  sp:.003,dr: .00005},
+        {x:.72,y:.30,r:280,hue:220,ph:1.2,sp:.004,dr:-.00004},
+        {x:.55,y:.75,r:240,hue:280,ph:2.5,sp:.003,dr: .00006},
+        {x:.85,y:.60,r:200,hue:200,ph:.8, sp:.005,dr:-.00003},
+        {x:.30,y:.20,r:180,hue:300,ph:3.1,sp:.004,dr: .00004},
+        {x:.60,y:.90,r:160,hue:240,ph:1.8,sp:.006,dr:-.00005},
+    ];
+    let t=0;
+    (function frame(){
+        dx.clearRect(0,0,dc.width,dc.height);
+        for(const o of orbs){
+            o.x+=o.dr; if(o.x<-.2)o.x=1.2; if(o.x>1.2)o.x=-.2;
+            const a=.12+.08*(.5+.5*Math.sin(t*o.sp+o.ph));
+            const g=dx.createRadialGradient(o.x*dc.width,o.y*dc.height,0,o.x*dc.width,o.y*dc.height,o.r);
+            g.addColorStop(0,`hsla(${o.hue},70%,35%,${a})`);
+            g.addColorStop(.5,`hsla(${o.hue},60%,20%,${a*.4})`);
+            g.addColorStop(1,`hsla(${o.hue},50%,10%,0)`);
+            dx.beginPath(); dx.arc(o.x*dc.width,o.y*dc.height,o.r,0,Math.PI*2); dx.fillStyle=g; dx.fill();
         }
-        frame();
+        t++; requestAnimationFrame(frame);
     })();
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script>
-    (function() {
-        const canvas = document.getElementById('three-canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        const cW = () => window.innerWidth;
-        const cH = () => window.innerHeight;
-        renderer.setSize(cW(), cH());
-        renderer.setClearColor(0x000000, 0);
+})();
+</script>
 
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 200);
-        camera.position.set(-4.5, 0, 18);
-
-        // Soft lighting for light background
-        scene.add(new THREE.AmbientLight(0xffffff, 2.2));
-        const dl1 = new THREE.DirectionalLight(0xffeeff, 0.6);
-        dl1.position.set(4, 6, 6); scene.add(dl1);
-        const dl2 = new THREE.DirectionalLight(0xeeeeff, 0.4);
-        dl2.position.set(-5, -4, 4); scene.add(dl2);
-
-        const dnaGroup = new THREE.Group();
-        scene.add(dnaGroup);
-
-        // ── DNA parameters — tall and big to fill screen ──
-        const TURNS = 5;
-        const HEIGHT = 22;       // very tall
-        const RADIUS = 2.2;      // wide
-        const STEPS = 200;
-        const BASE_PAIRS = 120;  // many crossbars
-
-        // ── Seeded RNG ──
-        function seededRng(seed) {
-            let s = seed;
-            return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+    const canvas=document.getElementById('three-canvas');
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.setSize(innerWidth,innerHeight);
+    renderer.setClearColor(0,0);
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,200);
+    camera.position.set(-4.5,0,18);
+    scene.add(new THREE.AmbientLight(0xffffff,2.2));
+    const dl1=new THREE.DirectionalLight(0xffeeff,.6); dl1.position.set(4,6,6); scene.add(dl1);
+    const dl2=new THREE.DirectionalLight(0xeeeeff,.4); dl2.position.set(-5,-4,4); scene.add(dl2);
+    const dnaGroup=new THREE.Group(); scene.add(dnaGroup);
+    const TURNS=5,HEIGHT=22,RADIUS=2.2,STEPS=200,BASE_PAIRS=120;
+    function srng(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
+    const rng=srng(137);
+    const RC=[0xdd2244,0xcc1133,0xee3355,0xe0193a,0xc41028,0xee4466];
+    const BC=[0x3355cc,0x4466dd,0x2255bb,0x3366ee,0x5577dd,0x2244aa];
+    const PC=[0x8844bb,0x7733aa,0x9955cc,0xaa66dd,0x6633aa];
+    const strandM=[],crossM=[];
+    function buildTube(off,r,tr,color,op){
+        const pts=[];
+        for(let i=0;i<=STEPS;i++){const t=i/STEPS,a=t*TURNS*Math.PI*2+off;pts.push(new THREE.Vector3(Math.cos(a)*r,t*HEIGHT-HEIGHT/2,Math.sin(a)*r));}
+        const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),STEPS,tr,8,false);
+        const mat=new THREE.MeshLambertMaterial({color,emissive:new THREE.Color(color),emissiveIntensity:0,transparent:true,opacity:op,depthWrite:false});
+        const m=new THREE.Mesh(geo,mat); dnaGroup.add(m); strandM.push(m);
+    }
+    buildTube(0,RADIUS,.10,0xff2255,.90); buildTube(0,RADIUS*.9,.05,0xff4477,.50);
+    buildTube(Math.PI,RADIUS,.10,0x2255ff,.90); buildTube(Math.PI,RADIUS*.9,.05,0x4477ff,.50);
+    for(let i=0;i<BASE_PAIRS;i++){
+        const t=(i+.5)/BASE_PAIRS,angle=t*TURNS*Math.PI*2,y=t*HEIGHT-HEIGHT/2;
+        const pA=new THREE.Vector3(Math.cos(angle)*RADIUS,y,Math.sin(angle)*RADIUS);
+        const pB=new THREE.Vector3(Math.cos(angle+Math.PI)*RADIUS,y,Math.sin(angle+Math.PI)*RADIUS);
+        const color=i%2===0?0x00dd66:0xff8800;
+        const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pA,pB]),2,.04,6,false);
+        const mat=new THREE.MeshLambertMaterial({color,emissive:new THREE.Color(color),emissiveIntensity:0,transparent:true,opacity:.8,depthWrite:false});
+        const m=new THREE.Mesh(geo,mat); dnaGroup.add(m); crossM.push(m);
+    }
+    const dummy=new THREE.Object3D(),bigD=[],medD=[],tinyD=[];
+    for(let i=0;i<BASE_PAIRS;i++){
+        const t=i/BASE_PAIRS,angle=t*TURNS*Math.PI*2,y=t*HEIGHT-HEIGHT/2;
+        for(let strand=0;strand<2;strand++){
+            const sa=angle+strand*Math.PI;
+            for(let d=0;d<3+Math.floor(rng()*4);d++){const frac=.1+rng()*.8,roll=rng(),cs=roll<.45?RC:roll<.82?BC:PC;bigD.push({x:Math.cos(sa)*RADIUS*(1-frac*.45)+(rng()-.5)*.2,y:y+(rng()-.5)*.4,z:Math.sin(sa)*RADIUS*(1-frac*.45)+(rng()-.5)*.2,s:.12+rng()*.28,color:cs[Math.floor(rng()*cs.length)],op:.55+rng()*.4});}
+            for(let d=0;d<6+Math.floor(rng()*6);d++){const frac=.05+rng()*.95,roll=rng(),cs=roll<.45?RC:roll<.82?BC:PC;medD.push({x:Math.cos(sa)*RADIUS*(1-frac*.5)+(rng()-.5)*.25,y:y+(rng()-.5)*.5,z:Math.sin(sa)*RADIUS*(1-frac*.5)+(rng()-.5)*.25,s:.045+rng()*.09,color:cs[Math.floor(rng()*cs.length)],op:.5+rng()*.45});}
+            for(let d=0;d<10+Math.floor(rng()*8);d++){const sp=RADIUS*1.2,roll=rng(),cs=roll<.45?RC:roll<.82?BC:PC;tinyD.push({x:Math.cos(sa)*RADIUS+(rng()-.5)*sp,y:y+(rng()-.5)*.6,z:Math.sin(sa)*RADIUS+(rng()-.5)*sp,s:.014+rng()*.032,color:cs[Math.floor(rng()*cs.length)],op:.25+rng()*.45});}
         }
-        const rng = seededRng(137);
-
-        // ── Colors matching the photo: reds, blues, purples ──
-        const redColors    = [0xdd2244, 0xcc1133, 0xee3355, 0xe0193a, 0xc41028, 0xee4466];
-        const blueColors   = [0x3355cc, 0x4466dd, 0x2255bb, 0x3366ee, 0x5577dd, 0x2244aa];
-        const purpleColors = [0x8844bb, 0x7733aa, 0x9955cc, 0xaa66dd, 0x6633aa];
-
-        // ── Build backbone strands as tubes ──
-        function helixCurve(angleOffset) {
-            const pts = [];
-            for (let i = 0; i <= STEPS; i++) {
-                const t = i / STEPS;
-                const angle = t * TURNS * Math.PI * 2 + angleOffset;
-                pts.push(new THREE.Vector3(
-                    Math.cos(angle) * RADIUS,
-                    t * HEIGHT - HEIGHT / 2,
-                    Math.sin(angle) * RADIUS
-                ));
-            }
-            return new THREE.CatmullRomCurve3(pts);
+    }
+    const allM=[],nucM=[];
+    function buildInst(dots,det,arr){
+        const groups={};
+        for(const d of dots){if(!groups[d.color])groups[d.color]=[];groups[d.color].push(d);}
+        const geo=new THREE.SphereGeometry(1,det,det);
+        for(const[hex,items]of Object.entries(groups)){
+            const mat=new THREE.MeshLambertMaterial({color:parseInt(hex),emissive:new THREE.Color(parseInt(hex)),emissiveIntensity:0,transparent:true,opacity:items.reduce((s,d)=>s+d.op,0)/items.length});
+            const m=new THREE.InstancedMesh(geo,mat,items.length); m.frustumCulled=false;
+            items.forEach((d,idx)=>{dummy.position.set(d.x,d.y,d.z);dummy.scale.setScalar(d.s);dummy.updateMatrix();m.setMatrixAt(idx,dummy.matrix);});
+            m.instanceMatrix.needsUpdate=true; dnaGroup.add(m); allM.push(m); arr.push(m);
         }
-
-        // ── Backbone strands as tubes ──
-        const strandMeshesRef = [];
-        const crossMeshesRef = [];
-
-        function buildTube(angleOffset, radius, tubeR, color, opacity) {
-            const pts = [];
-            for (let i = 0; i <= STEPS; i++) {
-                const t = i / STEPS;
-                const a = t * TURNS * Math.PI * 2 + angleOffset;
-                pts.push(new THREE.Vector3(Math.cos(a)*radius, t*HEIGHT - HEIGHT/2, Math.sin(a)*radius));
-            }
-            const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), STEPS, tubeR, 8, false);
-            const mat = new THREE.MeshLambertMaterial({
-                color, emissive: new THREE.Color(color), emissiveIntensity: 0,
-                transparent: true, opacity, depthWrite: false,
-            });
-            const mesh = new THREE.Mesh(geo, mat);
-            dnaGroup.add(mesh);
-            strandMeshesRef.push(mesh);
-        }
-
-        buildTube(0,       RADIUS,     0.10, 0xff2255, 0.90);
-        buildTube(0,       RADIUS*0.9, 0.05, 0xff4477, 0.50);
-        buildTube(Math.PI, RADIUS,     0.10, 0x2255ff, 0.90);
-        buildTube(Math.PI, RADIUS*0.9, 0.05, 0x4477ff, 0.50);
-
-        // ── Crossbars as tubes ──
-        for (let i = 0; i < BASE_PAIRS; i++) {
-            const t = (i + 0.5) / BASE_PAIRS;
-            const angle = t * TURNS * Math.PI * 2;
-            const y = t * HEIGHT - HEIGHT / 2;
-            const pA = new THREE.Vector3(Math.cos(angle) * RADIUS, y, Math.sin(angle) * RADIUS);
-            const pB = new THREE.Vector3(Math.cos(angle + Math.PI) * RADIUS, y, Math.sin(angle + Math.PI) * RADIUS);
-            const color = i % 2 === 0 ? 0x00dd66 : 0xff8800;
-            const curve = new THREE.CatmullRomCurve3([pA, pB]);
-            const geo = new THREE.TubeGeometry(curve, 2, 0.04, 6, false);
-            const mat = new THREE.MeshLambertMaterial({
-                color, emissive: new THREE.Color(color), emissiveIntensity: 0,
-                transparent: true, opacity: 0.80, depthWrite: false,
-            });
-            const mesh = new THREE.Mesh(geo, mat);
-            dnaGroup.add(mesh);
-            crossMeshesRef.push(mesh);
-        }
-
-        // ── Dots via InstancedMesh — one draw call per color group ──
-        const dummy = new THREE.Object3D();
-
-        // Collect all dot data first
-        const bigDots = [], medDots = [], tinyDots = [];
-
-        for (let i = 0; i < BASE_PAIRS; i++) {
-            const t = i / BASE_PAIRS;
-            const angle = t * TURNS * Math.PI * 2;
-            const y = t * HEIGHT - HEIGHT / 2;
-
-            for (let strand = 0; strand < 2; strand++) {
-                const sa = angle + strand * Math.PI;
-
-                // Big dots
-                const bigCount = 3 + Math.floor(rng() * 4);
-                for (let d = 0; d < bigCount; d++) {
-                    const frac = 0.1 + rng() * 0.8;
-                    const roll = rng();
-                    const colorSet = roll < 0.45 ? redColors : roll < 0.82 ? blueColors : purpleColors;
-                    bigDots.push({
-                        x: Math.cos(sa) * RADIUS * (1 - frac * 0.45) + (rng()-0.5)*0.2,
-                        y: y + (rng()-0.5)*0.4,
-                        z: Math.sin(sa) * RADIUS * (1 - frac * 0.45) + (rng()-0.5)*0.2,
-                        s: 0.12 + rng() * 0.28,
-                        color: colorSet[Math.floor(rng() * colorSet.length)],
-                        op: 0.55 + rng() * 0.40,
-                    });
-                }
-
-                // Medium dots
-                const medCount = 6 + Math.floor(rng() * 6);
-                for (let d = 0; d < medCount; d++) {
-                    const frac = 0.05 + rng() * 0.95;
-                    const roll = rng();
-                    const colorSet = roll < 0.45 ? redColors : roll < 0.82 ? blueColors : purpleColors;
-                    medDots.push({
-                        x: Math.cos(sa) * RADIUS * (1 - frac * 0.5) + (rng()-0.5)*0.25,
-                        y: y + (rng()-0.5)*0.5,
-                        z: Math.sin(sa) * RADIUS * (1 - frac * 0.5) + (rng()-0.5)*0.25,
-                        s: 0.045 + rng() * 0.09,
-                        color: colorSet[Math.floor(rng() * colorSet.length)],
-                        op: 0.50 + rng() * 0.45,
-                    });
-                }
-
-                // Tiny dots
-                const tinyCount = 10 + Math.floor(rng() * 8);
-                for (let d = 0; d < tinyCount; d++) {
-                    const spread = RADIUS * 1.2;
-                    const roll = rng();
-                    const colorSet = roll < 0.45 ? redColors : roll < 0.82 ? blueColors : purpleColors;
-                    tinyDots.push({
-                        x: Math.cos(sa) * RADIUS + (rng()-0.5) * spread,
-                        y: y + (rng()-0.5)*0.6,
-                        z: Math.sin(sa) * RADIUS + (rng()-0.5) * spread,
-                        s: 0.014 + rng() * 0.032,
-                        color: colorSet[Math.floor(rng() * colorSet.length)],
-                        op: 0.25 + rng() * 0.45,
-                    });
-                }
-            }
-        }
-
-        // Track all meshes for glow
-        const allInstancedMeshes = [];
-
-        // Track mesh groups separately for color updates
-        const strandMeshes = [], crossMeshes = [], nucleotideMeshes = [];
-
-        function buildInstancedInto(dots, sphereDetail, targetArr) {
-            const groups = {};
-            for (const d of dots) {
-                const key = d.color;
-                if (!groups[key]) groups[key] = [];
-                groups[key].push(d);
-            }
-            const baseGeo = new THREE.SphereGeometry(1, sphereDetail, sphereDetail);
-            for (const [colorHex, items] of Object.entries(groups)) {
-                const mat = new THREE.MeshLambertMaterial({
-                    color: parseInt(colorHex),
-                    emissive: new THREE.Color(parseInt(colorHex)),
-                    emissiveIntensity: 0,
-                    transparent: true,
-                    opacity: items.reduce((s,d) => s + d.op, 0) / items.length,
-                });
-                const mesh = new THREE.InstancedMesh(baseGeo, mat, items.length);
-                mesh.frustumCulled = false;
-                items.forEach((d, idx) => {
-                    dummy.position.set(d.x, d.y, d.z);
-                    dummy.scale.setScalar(d.s);
-                    dummy.updateMatrix();
-                    mesh.setMatrixAt(idx, dummy.matrix);
-                });
-                mesh.instanceMatrix.needsUpdate = true;
-                dnaGroup.add(mesh);
-                allInstancedMeshes.push(mesh);
-                targetArr.push(mesh);
-            }
-        }
-
-        buildInstancedInto(bigDots, 8, nucleotideMeshes);
-        buildInstancedInto(medDots, 6, nucleotideMeshes);
-        buildInstancedInto(tinyDots, 4, nucleotideMeshes);
-
-        // Smooth color lerp system
-        const savedHue = parseFloat(localStorage.getItem('amyThemeHue') || '220');
-        let currentHue = savedHue;
-        let targetHue = savedHue;
-
-        window.updateDNAColors = function(hue) {
-            targetHue = hue;
-        };
-
-        function applyDNAColors(hue) {
-            const hA = hue;
-            const hB = (hue + 180) % 360;
-            const hC1 = (hue + 90) % 360;
-            const hC2 = (hue + 270) % 360;
-            const total = nucleotideMeshes.length;
-
-            strandMeshesRef.forEach((mesh, i) => {
-                const h = i < 2 ? hA : hB;
-                const l = i % 2 === 0 ? 0.55 : 0.65;
-                const c = new THREE.Color().setHSL(h/360, 0.85, l);
-                mesh.material.color.set(c);
-                mesh.material.emissive.set(c);
-            });
-            crossMeshesRef.forEach((mesh, i) => {
-                const h = i % 2 === 0 ? hC1 : hC2;
-                const c = new THREE.Color().setHSL(h/360, 0.90, 0.55);
-                mesh.material.color.set(c);
-                mesh.material.emissive.set(c);
-            });
-            nucleotideMeshes.forEach((mesh, i) => {
-                const h = ((hue + i * 37) % 360 + 360) % 360;
-                const c = new THREE.Color().setHSL(h/360, 0.90, 0.55);
-                mesh.material.color.set(c);
-                mesh.material.emissive.set(c);
-            });
-        }
-
-        applyDNAColors(savedHue);
-
-        // ── Interaction: drag to rotate, scroll to zoom ──
-        const cur = document.getElementById('custom-cursor');
-        let isDragging = false;
-        let rotX = 0, rotY = 0.3;
-        let velX = 0, velY = 0;
-        let autoSpin = true, autoAngle = 0;
-        let targetZ = 18, currentZ = 18;
-        let isHovering = false;
-        let targetGlow = 0, currentGlow = 0;
-
-        const raycaster = new THREE.Raycaster();
-        const mouse = new THREE.Vector2();
-
-        window.addEventListener('wheel', e => {
-            targetZ = Math.max(6, Math.min(32, targetZ + e.deltaY * 0.025));
-        }, { passive: true });
-
-        canvas.addEventListener('mousedown', e => {
-            isDragging = true; autoSpin = false; velX = 0; velY = 0;
-            cur.classList.add('drag');
-        });
-        window.addEventListener('mouseup', () => {
-            isDragging = false;
-            cur.classList.remove('drag');
-            setTimeout(() => { if (Math.abs(velX) < 0.001 && Math.abs(velY) < 0.001) autoSpin = true; }, 2500);
-        });
-        window.addEventListener('mousemove', e => {
-            cur.style.left = e.clientX + 'px';
-            cur.style.top  = e.clientY + 'px';
-            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-            if (isDragging) {
-                velX = (e.movementY || 0) * 0.009;
-                velY = (e.movementX || 0) * 0.009;
-                rotX += velX; rotY += velY;
-            }
-            // Update glow cursor class based on hover state
-            cur.classList.toggle('glow', isHovering && !isDragging);
-        });
-
-        // Touch
-        let lastTX = 0, lastTY = 0, lastPinch = 0;
-        canvas.addEventListener('touchstart', e => {
-            e.preventDefault(); isDragging = true; autoSpin = false; velX = 0; velY = 0;
-            lastTX = e.touches[0].clientX; lastTY = e.touches[0].clientY;
-            if (e.touches.length === 2) lastPinch = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
-        }, { passive: false });
-        window.addEventListener('touchend', () => { isDragging = false; });
-        window.addEventListener('touchmove', e => {
-            e.preventDefault(); if (!isDragging) return;
-            if (e.touches.length === 2) {
-                const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
-                targetZ = Math.max(6, Math.min(32, targetZ - (d - lastPinch) * 0.04)); lastPinch = d;
-            } else {
-                velX = (e.touches[0].clientY - lastTY) * 0.009;
-                velY = (e.touches[0].clientX - lastTX) * 0.009;
-                rotX += velX; rotY += velY;
-                lastTX = e.touches[0].clientX; lastTY = e.touches[0].clientY;
-            }
-        }, { passive: false });
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(cW(), cH());
-        });
-
-        document.getElementById('portfolio-btn').addEventListener('click', (e) => {
-            e.preventDefault();
-            const flash = document.createElement('div');
-            flash.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;opacity:0;pointer-events:none;transition:opacity 0.4s ease;';
-            document.body.appendChild(flash);
-            requestAnimationFrame(() => { flash.style.opacity = '1'; });
-            setTimeout(() => { window.location.href = 'about.html'; }, 420);
-        });
-
-        function animate() {
-            requestAnimationFrame(animate);
-            currentZ += (targetZ - currentZ) * 0.08;
-            camera.position.z = currentZ;
-
-            if (!isDragging) {
-                velX *= 0.91; velY *= 0.91;
-                rotX += velX; rotY += velY;
-                if (autoSpin) { rotY += 0.003; autoAngle += 0.003; }
-            }
-            rotX = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, rotX));
-            dnaGroup.rotation.x = rotX;
-            dnaGroup.rotation.y = rotY;
-            dnaGroup.position.y = Math.sin(autoAngle * 0.4) * 0.18;
-            autoAngle += 0.003;
-
-            // Smoothly lerp hue toward target
-            let diff = targetHue - currentHue;
-            if (diff > 180) diff -= 360;
-            if (diff < -180) diff += 360;
-            currentHue += diff * 0.06;
-            currentHue = ((currentHue % 360) + 360) % 360;
-            applyDNAColors(currentHue);
-
-            // Raycast hover every frame (cheap since instanced)
-            raycaster.setFromCamera(mouse, camera);
-            const hits = raycaster.intersectObjects(allInstancedMeshes, false);
-            isHovering = hits.length > 0;
-            targetGlow = isHovering ? 0.55 : 0;
-            currentGlow += (targetGlow - currentGlow) * 0.08;
-
-            // Apply emissive glow to all meshes
-            for (const mesh of allInstancedMeshes) {
-                mesh.material.emissiveIntensity = currentGlow;
-            }
-            for (const mesh of strandMeshesRef) {
-                mesh.material.emissiveIntensity = currentGlow * 0.4;
-            }
-            for (const mesh of crossMeshesRef) {
-                mesh.material.emissiveIntensity = currentGlow * 0.5;
-            }
-
-            renderer.render(scene, camera);
-        }
-        animate();
+    }
+    buildInst(bigD,8,nucM); buildInst(medD,6,nucM); buildInst(tinyD,4,nucM);
+    const savedHue=parseFloat(localStorage.getItem('amyThemeHue')||'220');
+    let curHue=savedHue,tgtHue=savedHue;
+    window.updateDNAColors=h=>{tgtHue=h;};
+    function applyColors(hue){
+        const hB=(hue+180)%360,hC1=(hue+90)%360,hC2=(hue+270)%360;
+        strandM.forEach((m,i)=>{const h=i<2?hue:hB;const c=new THREE.Color().setHSL(h/360,.85,i%2===0?.55:.65);m.material.color.set(c);m.material.emissive.set(c);});
+        crossM.forEach((m,i)=>{const c=new THREE.Color().setHSL((i%2===0?hC1:hC2)/360,.9,.55);m.material.color.set(c);m.material.emissive.set(c);});
+        nucM.forEach((m,i)=>{const c=new THREE.Color().setHSL(((hue+i*37)%360)/360,.9,.55);m.material.color.set(c);m.material.emissive.set(c);});
+    }
+    applyColors(savedHue);
+    const cur=document.getElementById('cursor');
+    let rotX=0,rotY=.3,velX=0,velY=0,autoAngle=0,tgtZ=18,curZ=18,isHover=false,tgtGlow=0,curGlow=0,isDrag=false;
+    const rc=new THREE.Raycaster(),mouse=new THREE.Vector2();
+    window.addEventListener('wheel',e=>{tgtZ=Math.max(6,Math.min(32,tgtZ+e.deltaY*.025));},{passive:true});
+    window.addEventListener('mousedown',e=>{if(e.clientX>innerWidth*.45){isDrag=true;cur.classList.add('drag');}});
+    window.addEventListener('mouseup',()=>{isDrag=false;cur.classList.remove('drag');});
+    window.addEventListener('mousemove',e=>{
+        cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+        mouse.x=(e.clientX/innerWidth)*2-1; mouse.y=-(e.clientY/innerHeight)*2+1;
+        if(isDrag){velX=(e.movementY||0)*.009;velY=(e.movementX||0)*.009;rotX+=velX;rotY+=velY;}
+        cur.classList.toggle('glow',isHover&&!isDrag);
+    });
+    let lTX=0,lTY=0,lPinch=0;
+    window.addEventListener('touchstart',e=>{if(e.touches[0].clientX>innerWidth*.45){isDrag=true;lTX=e.touches[0].clientX;lTY=e.touches[0].clientY;if(e.touches.length===2)lPinch=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);}},{passive:true});
+    window.addEventListener('touchend',()=>isDrag=false,{passive:true});
+    window.addEventListener('touchmove',e=>{if(!isDrag)return;if(e.touches.length===2){const d=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);tgtZ=Math.max(6,Math.min(32,tgtZ-(d-lPinch)*.04));lPinch=d;}else{velX=(e.touches[0].clientY-lTY)*.009;velY=(e.touches[0].clientX-lTX)*.009;rotX+=velX;rotY+=velY;lTX=e.touches[0].clientX;lTY=e.touches[0].clientY;}},{passive:true});
+    window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+    document.getElementById('link-portfolio').addEventListener('click',e=>{
+        e.preventDefault();
+        const fl=document.createElement('div'); fl.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;opacity:0;pointer-events:none;transition:opacity 0.4s';
+        document.body.appendChild(fl); requestAnimationFrame(()=>fl.style.opacity='1');
+        setTimeout(()=>location.href='about.html',420);
+    });
+    (function animate(){
+        requestAnimationFrame(animate);
+        curZ+=(tgtZ-curZ)*.08; camera.position.z=curZ;
+        if(!isDrag){velX*=.91;velY*=.91;rotX+=velX;rotY+=velY;}
+        rotY+=.003; autoAngle+=.003;
+        rotX=Math.max(-Math.PI/2,Math.min(Math.PI/2,rotX));
+        dnaGroup.rotation.x=rotX; dnaGroup.rotation.y=rotY;
+        dnaGroup.position.y=Math.sin(autoAngle*.4)*.18;
+        let diff=tgtHue-curHue; if(diff>180)diff-=360; if(diff<-180)diff+=360;
+        curHue+=diff*.06; curHue=((curHue%360)+360)%360; applyColors(curHue);
+        rc.setFromCamera(mouse,camera);
+        isHover=rc.intersectObjects(allM,false).length>0;
+        tgtGlow=isHover?.55:0; curGlow+=(tgtGlow-curGlow)*.08;
+        allM.forEach(m=>m.material.emissiveIntensity=curGlow);
+        strandM.forEach(m=>m.material.emissiveIntensity=curGlow*.4);
+        crossM.forEach(m=>m.material.emissiveIntensity=curGlow*.5);
+        renderer.render(scene,camera);
     })();
-    </script>
-    <script>
-    // ── Colour Wheel ──
-    (function(){
-        const wc = document.getElementById('colorWheel');
-        const wx = wc.getContext('2d');
-        const S=104, CX=52, CY=52, R=50;
-        let rot = (parseFloat(localStorage.getItem('amyThemeHue')||'220')/360)*Math.PI*2;
-        let drag=false, lastA=0, hover=false, sraf=null, lnt=0;
+})();
+</script>
 
-        function drawW(){
-            wx.clearRect(0,0,S,S);
-            for(let i=0;i<360;i++){
-                const a0=(i/360)*Math.PI*2+rot, a1=((i+1)/360)*Math.PI*2+rot;
-                wx.beginPath(); wx.moveTo(CX,CY); wx.arc(CX,CY,R,a0,a1); wx.closePath();
-                wx.fillStyle=`hsl(${i},80%,45%)`; wx.fill();
-            }
-            wx.beginPath(); wx.arc(CX,CY,R*0.28,0,Math.PI*2); wx.fillStyle='#111'; wx.fill();
-        }
+<script>
+(function(){
+    const fileBtn=document.getElementById('file-btn');
+    const dropdown=document.getElementById('dropdown');
+    const openBtn=document.getElementById('open-file-btn');
+    const tabBar=document.getElementById('tab-bar');
+    const empty=document.getElementById('empty-state');
+    const codeBody=document.getElementById('code-body');
+    fileBtn.addEventListener('click',e=>{e.stopPropagation();dropdown.classList.toggle('open');});
+    openBtn.addEventListener('click',()=>{
+        dropdown.classList.remove('open');
+        empty.style.display='none';
+        tabBar.classList.add('show');
+        codeBody.classList.add('show');
+    });
+    document.addEventListener('click',()=>dropdown.classList.remove('open'));
+    dropdown.addEventListener('click',e=>e.stopPropagation());
+})();
+</script>
 
-        function applyHue(h){
-            h=((h%360)+360)%360;
-            localStorage.setItem('amyThemeHue', h);
-            if(window.updateDNAColors) window.updateDNAColors(h);
-        }
+<script>
+(function(){
+    const wc=document.getElementById('colorWheel'),wx=wc.getContext('2d');
+    const S=104,CX=52,CY=52,R=50;
+    let rot=(parseFloat(localStorage.getItem('amyThemeHue')||'220')/360)*Math.PI*2;
+    let drag=false,lastA=0,hover=false,sraf=null,lnt=0;
+    function drawW(){
+        wx.clearRect(0,0,S,S);
+        for(let i=0;i<360;i++){const a0=(i/360)*Math.PI*2+rot,a1=((i+1)/360)*Math.PI*2+rot;wx.beginPath();wx.moveTo(CX,CY);wx.arc(CX,CY,R,a0,a1);wx.closePath();wx.fillStyle=`hsl(${i},80%,45%)`;wx.fill();}
+        wx.beginPath();wx.arc(CX,CY,R*.28,0,Math.PI*2);wx.fillStyle='#111';wx.fill();
+    }
+    function applyHue(h){
+        h=((h%360)+360)%360;
+        localStorage.setItem('amyThemeHue',h);
+        if(window.updateDNAColors)window.updateDNAColors(h);
+        const r=document.documentElement;
+        r.style.setProperty('--c1',`hsl(${h},75%,60%)`);
+        r.style.setProperty('--c2',`hsl(${h},80%,70%)`);
+        r.style.setProperty('--lp',`hsl(${(h+270)%360},85%,65%)`);
+        r.style.setProperty('--ll',`hsl(${(h+180)%360},85%,65%)`);
+        r.style.setProperty('--lg',`hsl(${(h+90)%360},85%,65%)`);
+    }
+    function spawnNote(){
+        const rc=wc.getBoundingClientRect(),n=document.createElement('div');
+        n.className='mnote'; n.textContent=['♩','♪','♫','♬'][Math.floor(Math.random()*4)];
+        const h=parseFloat(localStorage.getItem('amyThemeHue'))||220;
+        n.style.cssText=`color:hsla(${h},80%,65%,.9);left:${rc.left+rc.width/2+(Math.random()*16-8)}px;top:${rc.top-4}px;font-size:${11+Math.random()*7}px`;
+        document.body.appendChild(n); setTimeout(()=>n.remove(),1200);
+    }
+    function spin(){if(!hover||drag){sraf=null;return;}rot+=.012;drawW();applyHue((rot/(Math.PI*2))*360);const n=Date.now();if(n-lnt>200){spawnNote();lnt=n;}sraf=requestAnimationFrame(spin);}
+    wc.addEventListener('mouseenter',()=>{hover=true;if(!sraf)sraf=requestAnimationFrame(spin);});
+    wc.addEventListener('mouseleave',()=>{hover=false;});
+    function getA(e){const rc=wc.getBoundingClientRect(),cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return Math.atan2(cy-rc.top-rc.height/2,cx-rc.left-rc.width/2);}
+    wc.addEventListener('mousedown',e=>{drag=true;lastA=getA(e);});
+    wc.addEventListener('touchstart',e=>{drag=true;hover=false;lastA=getA(e);e.preventDefault();},{passive:false});
+    window.addEventListener('mouseup',()=>{drag=false;if(hover&&!sraf)sraf=requestAnimationFrame(spin);});
+    window.addEventListener('touchend',()=>{drag=false;});
+    function onMove(e){if(!drag)return;let a=getA(e),d=a-lastA;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;rot+=d;lastA=a;drawW();applyHue((rot/(Math.PI*2))*360);if(e.preventDefault)e.preventDefault();}
+    window.addEventListener('mousemove',onMove);
+    window.addEventListener('touchmove',onMove,{passive:false});
+    applyHue(parseFloat(localStorage.getItem('amyThemeHue')||'220'));
+    drawW();
+})();
+</script>
 
-        function spawnNote(){
-            const rc=wc.getBoundingClientRect();
-            const n=document.createElement('div'); n.className='music-note';
-            const ns=['♩','♪','♫','♬'];
-            const h=parseFloat(localStorage.getItem('amyThemeHue'))||220;
-            n.textContent=ns[Math.floor(Math.random()*ns.length)];
-            n.style.cssText=`color:hsla(${h},80%,65%,0.9);left:${rc.left+rc.width/2+(Math.random()*16-8)}px;top:${rc.top-4}px;font-size:${11+Math.random()*7}px`;
-            document.body.appendChild(n); setTimeout(()=>n.remove(),1200);
-        }
-
-        function spin(){
-            if(!hover||drag){sraf=null;return;}
-            rot+=0.012; drawW();
-            applyHue((rot/(Math.PI*2))*360);
-            const n=Date.now(); if(n-lnt>200){spawnNote();lnt=n;}
-            sraf=requestAnimationFrame(spin);
-        }
-
-        wc.addEventListener('mouseenter',()=>{hover=true; if(!sraf)sraf=requestAnimationFrame(spin);});
-        wc.addEventListener('mouseleave',()=>{hover=false;});
-
-        function getA(e){
-            const rc=wc.getBoundingClientRect();
-            const cx=e.touches?e.touches[0].clientX:e.clientX;
-            const cy=e.touches?e.touches[0].clientY:e.clientY;
-            return Math.atan2(cy-rc.top-rc.height/2, cx-rc.left-rc.width/2);
-        }
-        wc.addEventListener('mousedown',e=>{drag=true;lastA=getA(e);});
-        wc.addEventListener('touchstart',e=>{drag=true;hover=false;lastA=getA(e);e.preventDefault();},{passive:false});
-        window.addEventListener('mouseup',()=>{drag=false;if(hover&&!sraf)sraf=requestAnimationFrame(spin);});
-        window.addEventListener('touchend',()=>{drag=false;});
-        function onMove(e){
-            if(!drag)return;
-            let a=getA(e),d=a-lastA;
-            if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2;
-            rot+=d; lastA=a; drawW();
-            applyHue((rot/(Math.PI*2))*360);
-            if(e.preventDefault)e.preventDefault();
-        }
-        window.addEventListener('mousemove',onMove);
-        window.addEventListener('touchmove',onMove,{passive:false});
-
-        drawW();
-    })();
-    </script>
 </body>
 </html>
