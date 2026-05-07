@@ -191,9 +191,6 @@
     const TURNS=5,HEIGHT=22,RADIUS=2.2,STEPS=200,BASE_PAIRS=120;
     function srng(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646;};}
     const rng=srng(137);
-    const RC=[0xdd2244,0xcc1133,0xee3355,0xe0193a,0xc41028,0xee4466];
-    const BC=[0x3355cc,0x4466dd,0x2255bb,0x3366ee,0x5577dd,0x2244aa];
-    const PC=[0x8844bb,0x7733aa,0x9955cc,0xaa66dd,0x6633aa];
     const strandM=[],crossM=[];
     function buildTube(off,r,tr,color,op){
         const pts=[];
@@ -213,29 +210,46 @@
         const mat=new THREE.MeshLambertMaterial({color,emissive:new THREE.Color(color),emissiveIntensity:0,transparent:true,opacity:.8,depthWrite:false});
         const m=new THREE.Mesh(geo,mat); dnaGroup.add(m); crossM.push(m);
     }
-    const dummy=new THREE.Object3D(),bigD=[],medD=[],tinyD=[];
+    const CODE_CHARS=['0','1','{}','()','[]',';','fn','//','&&','||','<>','=>','let','01','*/'];
+    const charTexMap={};
+    CODE_CHARS.forEach(ch=>{
+        const sz=128,cv=document.createElement('canvas');
+        cv.width=sz; cv.height=sz;
+        const cx=cv.getContext('2d');
+        cx.clearRect(0,0,sz,sz);
+        const fs=ch.length>2?22:ch.length>1?30:44;
+        cx.font=`bold ${fs}px monospace`;
+        cx.textAlign='center'; cx.textBaseline='middle';
+        cx.shadowColor='white'; cx.shadowBlur=22;
+        cx.fillStyle='white';
+        cx.fillText(ch,sz/2,sz/2);
+        charTexMap[ch]=new THREE.CanvasTexture(cv);
+    });
+    const allM=[],codePointsM=[],charVerts={};
+    CODE_CHARS.forEach(ch=>charVerts[ch]=[]);
     for(let i=0;i<BASE_PAIRS;i++){
-        const t=i/BASE_PAIRS,angle=t*TURNS*Math.PI*2,y=t*HEIGHT-HEIGHT/2;
+        const t=(i+.5)/BASE_PAIRS,angle=t*TURNS*Math.PI*2,y=t*HEIGHT-HEIGHT/2;
         for(let strand=0;strand<2;strand++){
             const sa=angle+strand*Math.PI;
-            for(let d=0;d<3+Math.floor(rng()*4);d++){const frac=.1+rng()*.8,roll=rng(),cs=roll<.45?RC:roll<.82?BC:PC;bigD.push({x:Math.cos(sa)*RADIUS*(1-frac*.45)+(rng()-.5)*.2,y:y+(rng()-.5)*.4,z:Math.sin(sa)*RADIUS*(1-frac*.45)+(rng()-.5)*.2,s:.12+rng()*.28,color:cs[Math.floor(rng()*cs.length)],op:.55+rng()*.4});}
-            for(let d=0;d<6+Math.floor(rng()*6);d++){const frac=.05+rng()*.95,roll=rng(),cs=roll<.45?RC:roll<.82?BC:PC;medD.push({x:Math.cos(sa)*RADIUS*(1-frac*.5)+(rng()-.5)*.25,y:y+(rng()-.5)*.5,z:Math.sin(sa)*RADIUS*(1-frac*.5)+(rng()-.5)*.25,s:.045+rng()*.09,color:cs[Math.floor(rng()*cs.length)],op:.5+rng()*.45});}
-            for(let d=0;d<10+Math.floor(rng()*8);d++){const sp=RADIUS*1.2,roll=rng(),cs=roll<.45?RC:roll<.82?BC:PC;tinyD.push({x:Math.cos(sa)*RADIUS+(rng()-.5)*sp,y:y+(rng()-.5)*.6,z:Math.sin(sa)*RADIUS+(rng()-.5)*sp,s:.014+rng()*.032,color:cs[Math.floor(rng()*cs.length)],op:.25+rng()*.45});}
+            for(let d=0;d<5+Math.floor(rng()*5);d++){
+                const frac=.05+rng()*.9;
+                const ch=CODE_CHARS[Math.floor(rng()*CODE_CHARS.length)];
+                charVerts[ch].push(
+                    Math.cos(sa)*RADIUS*(1-frac*.5)+(rng()-.5)*.35,
+                    y+(rng()-.5)*.55,
+                    Math.sin(sa)*RADIUS*(1-frac*.5)+(rng()-.5)*.35
+                );
+            }
         }
     }
-    const allM=[],nucM=[];
-    function buildInst(dots,det,arr){
-        const groups={};
-        for(const d of dots){if(!groups[d.color])groups[d.color]=[];groups[d.color].push(d);}
-        const geo=new THREE.SphereGeometry(1,det,det);
-        for(const[hex,items]of Object.entries(groups)){
-            const mat=new THREE.MeshLambertMaterial({color:parseInt(hex),emissive:new THREE.Color(parseInt(hex)),emissiveIntensity:0,transparent:true,opacity:items.reduce((s,d)=>s+d.op,0)/items.length});
-            const m=new THREE.InstancedMesh(geo,mat,items.length); m.frustumCulled=false;
-            items.forEach((d,idx)=>{dummy.position.set(d.x,d.y,d.z);dummy.scale.setScalar(d.s);dummy.updateMatrix();m.setMatrixAt(idx,dummy.matrix);});
-            m.instanceMatrix.needsUpdate=true; dnaGroup.add(m); allM.push(m); arr.push(m);
-        }
-    }
-    buildInst(bigD,8,nucM); buildInst(medD,6,nucM); buildInst(tinyD,4,nucM);
+    CODE_CHARS.forEach((ch,ci)=>{
+        if(!charVerts[ch].length)return;
+        const geo=new THREE.BufferGeometry();
+        geo.setAttribute('position',new THREE.Float32BufferAttribute(charVerts[ch],3));
+        const mat=new THREE.PointsMaterial({map:charTexMap[ch],size:.6,transparent:true,opacity:.72,color:new THREE.Color().setHSL(((savedHue+ci*24)%360)/360,.9,.65),depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+        const pts=new THREE.Points(geo,mat);
+        dnaGroup.add(pts); codePointsM.push(pts); allM.push(pts);
+    });
     const savedHue=parseFloat(localStorage.getItem('amyThemeHue')||'220');
     let curHue=savedHue,tgtHue=savedHue;
     window.updateDNAColors=h=>{tgtHue=h;};
@@ -243,12 +257,13 @@
         const hB=(hue+180)%360,hC1=(hue+90)%360,hC2=(hue+270)%360;
         strandM.forEach((m,i)=>{const h=i<2?hue:hB;const c=new THREE.Color().setHSL(h/360,.85,i%2===0?.55:.65);m.material.color.set(c);m.material.emissive.set(c);});
         crossM.forEach((m,i)=>{const c=new THREE.Color().setHSL((i%2===0?hC1:hC2)/360,.9,.55);m.material.color.set(c);m.material.emissive.set(c);});
-        nucM.forEach((m,i)=>{const c=new THREE.Color().setHSL(((hue+i*37)%360)/360,.9,.55);m.material.color.set(c);m.material.emissive.set(c);});
+        codePointsM.forEach((m,i)=>{const c=new THREE.Color().setHSL(((hue+i*24)%360)/360,.9,.65);m.material.color.set(c);});
     }
     applyColors(savedHue);
     const cur=document.getElementById('cursor');
     let rotX=0,rotY=.3,velX=0,velY=0,autoAngle=0,tgtZ=18,curZ=18,isHover=false,tgtGlow=0,curGlow=0,isDrag=false;
     const rc=new THREE.Raycaster(),mouse=new THREE.Vector2();
+    rc.params.Points={threshold:.35};
     window.addEventListener('wheel',e=>{tgtZ=Math.max(6,Math.min(32,tgtZ+e.deltaY*.025));},{passive:true});
     window.addEventListener('mousedown',e=>{if(e.clientX>innerWidth*.45){isDrag=true;cur.classList.add('drag');}});
     window.addEventListener('mouseup',()=>{isDrag=false;cur.classList.remove('drag');});
@@ -282,7 +297,7 @@
         rc.setFromCamera(mouse,camera);
         isHover=rc.intersectObjects(allM,false).length>0;
         tgtGlow=isHover?.55:0; curGlow+=(tgtGlow-curGlow)*.08;
-        allM.forEach(m=>m.material.emissiveIntensity=curGlow);
+        codePointsM.forEach(m=>{m.material.opacity=.55+curGlow*.45;m.material.size=.6+curGlow*.25;});
         strandM.forEach(m=>m.material.emissiveIntensity=curGlow*.4);
         crossM.forEach(m=>m.material.emissiveIntensity=curGlow*.5);
         renderer.render(scene,camera);
