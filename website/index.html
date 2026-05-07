@@ -71,7 +71,15 @@
         a#link-linkedin:hover  .fn, a#link-linkedin:hover  .op { color: #fff; text-shadow: 0 0 10px var(--ll, #4fc3f7); }
         a#link-github:hover    .fn, a#link-github:hover    .op { color: #fff; text-shadow: 0 0 10px var(--lg, #69f0ae); }
 
-        #wheel-wrap { position: fixed; bottom: 14px; right: 6px; z-index: 1000; }
+        #wheel-wrap { position: fixed; bottom: 34px; right: 6px; z-index: 1000; }
+
+        #footer { position: fixed; bottom: 0; left: 0; right: 0; height: 24px; z-index: 500; background: rgba(16,16,16,0.88); border-top: 1px solid #2a2a2a; overflow: hidden; display: flex; align-items: center; backdrop-filter: blur(6px); }
+        .marquee-track { display: flex; white-space: nowrap; animation: marquee 28s linear infinite; }
+        .marquee-seg { color: var(--c2, #dcdcaa); font-size: 11px; padding-right: 80px; user-select: none; }
+        .marquee-seg a { color: var(--ll, #4fc3f7); text-decoration: none; }
+        .marquee-seg a:hover { color: #fff; }
+        .marquee-sep { color: #444; margin: 0 10px; }
+        @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
         #colorWheel { width: 52px; height: 52px; border-radius: 50%; display: block; cursor: grab; box-shadow: 0 2px 14px rgba(0,0,0,0.5); }
 
         * { cursor: none !important; }
@@ -92,6 +100,13 @@
     </style>
 </head>
 <body>
+
+<div id="footer">
+    <div class="marquee-track">
+        <span class="marquee-seg">© 2026 Amy Wang <span class="marquee-sep">·</span> <a href="https://www.linkedin.com/in/amy-wang-8161652a2/" target="_blank">LinkedIn</a> <span class="marquee-sep">·</span> <a href="https://github.com/amyxwang" target="_blank">GitHub</a> <span class="marquee-sep">·</span></span>
+        <span class="marquee-seg">© 2026 Amy Wang <span class="marquee-sep">·</span> <a href="https://www.linkedin.com/in/amy-wang-8161652a2/" target="_blank">LinkedIn</a> <span class="marquee-sep">·</span> <a href="https://github.com/amyxwang" target="_blank">GitHub</a> <span class="marquee-sep">·</span></span>
+    </div>
+</div>
 
 <div id="bg-depth"></div>
 <canvas id="depth-canvas"></canvas>
