@@ -80,6 +80,15 @@
 
         .mnote { position: fixed; pointer-events: none; z-index: 9999; font-size: 15px; animation: floatUp 1.2s ease-out forwards; }
         @keyframes floatUp { to { opacity: 0; transform: translateY(-60px) scale(0.5); } }
+
+        @media (max-width: 700px) {
+            * { cursor: auto !important; }
+            #cursor { display: none; }
+            #left-panel { width: 100%; }
+            #vscode { width: min(90vw, 380px); }
+            .cl { font-size: 12px; line-height: 1.75; }
+            #wheel-wrap { bottom: 16px; right: 8px; }
+        }
     </style>
 </head>
 <body>
