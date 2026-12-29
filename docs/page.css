@@ -7,7 +7,7 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 .page { padding: clamp(20px, 3.4vw, 64px); }
 .top { display: flex; justify-content: space-between; align-items: baseline; }
 .top a, h1 { font-family: 'Bodoni Moda', Didot, serif; font-style: italic; font-weight: 500; text-transform: uppercase; letter-spacing: 0.2em; color: var(--title); }
-.top a { padding: 8px 0; font-size: 1.1em; text-decoration: none; transition: color 0.3s; }
+.top a { margin: -8px -14px; padding: 16px 14px; font-size: 1.1em; text-decoration: none; transition: color 0.3s; }
 .top a:hover { color: var(--accent); }
 .mode { padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-transform: uppercase; cursor: pointer; }
 .mode:hover { color: var(--accent); }
@@ -17,7 +17,7 @@ h1::after { content: ''; display: block; width: 62%; height: 1px; margin: 0.18em
 
 /* Portfolio: a magazine contents page, then one feature per project */
 .vogue { --p: clamp(18px, 3vw, 56px); --sans: 'Jost', 'Century Gothic', sans-serif; padding: 0 var(--p); overflow-x: clip; font: 400 clamp(15px, 1.22vw, 20px)/1.3 'EB Garamond', Garamond, Georgia, serif; letter-spacing: 0; }
-.vogue .top { padding: var(--p) 0 1vw; font: 300 clamp(15px, 1.2vw, 20px)/1.6 'Antonio', 'Arial Narrow', sans-serif; letter-spacing: 0.03em; }
+.vogue .top { position: relative; z-index: 3; padding: var(--p) 0 1vw; font: 300 clamp(15px, 1.2vw, 20px)/1.6 'Antonio', 'Arial Narrow', sans-serif; letter-spacing: 0.03em; }
 .vogue h1, .feature h2 { margin: 0; font: 500 var(--f)/0.95 'Bodoni Moda', Didot, serif; letter-spacing: -0.045em; text-transform: uppercase; white-space: nowrap; color: var(--title); } .vogue h1::after { display: none; }
 .vogue h1 em, .feature h2 em { text-transform: none; letter-spacing: -0.03em; }
 .contents { --f: 11.5vw; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(14px, 1.9vw, 34px); padding-bottom: 3vh; }
@@ -49,7 +49,7 @@ h1::after { content: ''; display: block; width: 62%; height: 1px; margin: 0.18em
 :root { --leaf: #15101f; --leaf2: #21173a; --edge: #5a4180; } :root[data-theme="light"] { --leaf: #f4efe3; --leaf2: #e4d9ef; --edge: #b7a3d3; }
 .ratings h1 { margin-top: 4svh; font-size: clamp(30px, 6vw, 96px); }
 .table { position: relative; isolation: isolate; display: grid; gap: clamp(26px, 4svh, 48px); margin-top: clamp(24px, 4svh, 48px); }
-.decks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(9px, 2.2vw, 26px); }
+.decks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3svh, 32px) clamp(16px, 3vw, 40px); width: min(100%, 50svh); margin: 0 auto; }
 .deck { border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
 .pile { position: relative; display: block; aspect-ratio: 5 / 8; margin-bottom: 18px; perspective: 700px; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
 .spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: spin 13s calc(var(--i) * 0.55s) cubic-bezier(0.45, 0, 0.55, 1) infinite; }      /* sways for a while, then the whole deck turns once, one after another */
@@ -73,7 +73,7 @@ symbol .h { stroke-width: 0.55; opacity: 0.85; } symbol .bg { fill: var(--leaf);
 .face h2 { font: italic 500 1.65em/1.15 'Bodoni Moda', Didot, serif; color: var(--title); } .face p { line-height: 1.4; }
 .sparks { display: flex; gap: 5px; } .sparks svg { width: 25px; height: 25px; fill: none; stroke: var(--accent); } .sparks .on { fill: var(--accent); }
 :root[data-theme="light"] :is(.art, .back) img { filter: brightness(0.55); }
-@media (min-width: 900px) { .table { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; } .card { width: min(330px, 40svh); } }
+@media (min-width: 900px) { .table { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; } .card { width: min(330px, 40svh); } .decks { width: min(100%, 54svh); } }
 @media (prefers-reduced-motion: reduce) { .pile { transition: none; } .spin { animation: none; } }
 
 /* Ratings: pieces used by the card tricks */
