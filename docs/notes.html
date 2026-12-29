@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes | Amy Wang</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;500&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&display=swap" rel="stylesheet">
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch (_) {}</script>
+    <link rel="stylesheet" href="page.css">
+</head>
+<body>
+    <main class="page">
+        <div class="top"><a href="index.html">Amy Wang.</a><button class="mode" type="button"></button></div>
+        <h1>Notes.</h1>
+        <p>Coming soon.</p>
+    </main>
+    <script>
+        const root = document.documentElement, mode = document.querySelector('.mode');
+        const label = () => { mode.textContent = root.dataset.theme === 'light' ? 'Dark mode' : 'Light mode'; };
+        mode.addEventListener('click', () => {
+            root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; label();
+            try { localStorage.setItem('theme', root.dataset.theme); } catch (_) {}
+        });
+        label();
+    </script>
+</body>
+</html>

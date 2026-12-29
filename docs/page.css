@@ -1,0 +1,16 @@
+/* Shared look for the Portfolio and Notes pages */
+:root { --bg: #09080c; --title: #c4a6e2; --text: #c4a6e2; --accent: #bede54; --wear: 0.55; --wear-filter: none; color-scheme: dark; }
+:root[data-theme="light"] { --bg: #e9e4d8; --title: #7a56b8; --text: #46306f; --accent: #556f00; --wear: 0.5; --wear-filter: invert(1); color-scheme: light; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100svh; background: var(--bg); color: var(--text); font: 300 clamp(15px, 1.2vw, 20px)/1.6 'Antonio', 'Arial Narrow', sans-serif; letter-spacing: 0.03em; }
+body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: url(art/wear.webp) center / cover; opacity: var(--wear); filter: var(--wear-filter); }
+.page { padding: clamp(20px, 3.4vw, 64px); }
+.top { display: flex; justify-content: space-between; align-items: baseline; }
+.top a, h1 { font-family: 'Bodoni Moda', Didot, serif; font-style: italic; font-weight: 500; text-transform: uppercase; letter-spacing: 0.2em; color: var(--title); }
+.top a { padding: 8px 0; font-size: 1.1em; text-decoration: none; transition: color 0.3s; }
+.top a:hover { color: var(--accent); }
+.mode { padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-transform: uppercase; cursor: pointer; }
+.mode:hover { color: var(--accent); }
+a:focus-visible, .mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+h1 { margin: 12svh 0 0; font-size: clamp(30px, 8.4vw, 150px); line-height: 1.1; white-space: nowrap; }
+h1::after { content: ''; display: block; width: 62%; height: 1px; margin: 0.18em 0 0.3em; background: var(--accent); }
