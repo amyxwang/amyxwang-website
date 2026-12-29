@@ -6,44 +6,63 @@
     <title>Portfolio | Amy Wang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;500&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@300;500&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=EB+Garamond&family=Jost:wght@600&display=swap" rel="stylesheet">
     <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch (_) {}</script>
     <link rel="stylesheet" href="page.css">
 </head>
 <body>
     <script src="loader.js"></script>
-    <main class="page">
+    <main class="page vogue">
         <div class="top"><a href="index.html">Amy Wang.</a><button class="mode" type="button"></button></div>
-        <h1>Portfolio.</h1>
-        <section class="work">
-            <h2>Current work</h2>
-            <article>
-                <h3>Metrizine</h3>
-                <p class="when">December 2025 – now</p>
+        <header class="contents">
+            <h1><em>inside</em>Portfolio</h1>
+            <figure class="hero"><div class="bouquet"><img src="art/leaf-left.webp" alt=""><img src="art/leaf-tall.webp" alt=""><img src="art/bloom-back.webp" alt=""><img src="art/bloom-left.webp" alt=""><img src="art/bloom-right.webp" alt=""><img src="art/bloom-low.webp" alt=""></div><figcaption>“When biology clashes with technology”</figcaption></figure>
+            <section class="c1">
+                <h2>Current work</h2>
+                <ul><li><a href="#metrizine"><b><span>1</span> Metrizine</b>Building a menstrual pad that detects infections in real time</a></li><li><a href="#crimeknot"><b><span>2</span> Crimeknot</b>For anyone who can’t stop reading about the case</a></li></ul>
+                <span class="panel"><i style="background-image: url(art/bloom-right.webp); background-position: 86% 3%"></i></span>
+            </section>
+            <section class="c2">
+                <span class="panel"><i style="background-image: url(art/bloom-left.webp); background-position: 4% 5%"></i></span>
+                <h2>Past work</h2>
+                <ul><li><a href="#sentimenti"><b><span>3</span> Sentimenti</b>A live tracker for joy, anxiety and sadness</a></li><li><a href="#gsmm"><b><span>4</span> GSMM Modelling</b>Optimizing microbes to make firefighting surfactants</a></li></ul>
+            </section>
+        </header>
+        <article class="feature" id="metrizine">
+            <h2><em>metri</em>zine</h2>
+            <span class="panel"><i style="background-image: url(art/bloom-back.webp); background-position: 52% 19%"></i></span>
+            <div class="text">
+                <p class="when">Current work<br>December 2025 – now</p>
                 <p>Lead for the project at Curaxai. Developing a non-invasive, synthetic biology-based diagnostic tool integrated into menstrual pads to provide real-time detection of common vaginal infections.</p>
                 <a href="https://medxai.netlify.app/" target="_blank" rel="noopener">Curaxai website</a>
-            </article>
-            <article>
-                <h3>Crimeknot</h3>
-                <p class="when">March 2026 – now</p>
+            </div>
+        </article>
+        <article class="feature" id="crimeknot">
+            <h2><em>crime</em>knot</h2>
+            <span class="panel"><i style="background-image: url(art/bloom-right.webp); background-position: 86% 3%"></i></span>
+            <div class="text">
+                <p class="when">Current work<br>March 2026 – now</p>
                 <p>An app with a curated filter for netizens to find information on the cases that intrigue them most and discuss their findings with a like-minded community.</p>
-            </article>
-        </section>
-        <section class="work">
-            <h2>Past work</h2>
-            <article>
-                <h3>Sentimenti</h3>
-                <p class="when">March 2026</p>
+            </div>
+        </article>
+        <article class="feature" id="sentimenti">
+            <h2><em>senti</em>menti</h2>
+            <span class="panel"><i style="background-image: url(art/bloom-left.webp); background-position: 4% 5%"></i></span>
+            <div class="text">
+                <p class="when">Past work<br>March 2026</p>
                 <p>A live digital empathy tracker designed to visualize and monitor emotional states through a series of character-based icons representing feelings such as joy, anxiety, and sadness.</p>
                 <a href="https://devpost.com/software/sentimenti-clairempathy-tracker" target="_blank" rel="noopener">View on Devpost</a>
-            </article>
-            <article>
-                <h3>GSMM Modelling</h3>
-                <p class="when">iGEM, March – September 2025</p>
+            </div>
+        </article>
+        <article class="feature" id="gsmm">
+            <h2>GSMM <em>modelling</em></h2>
+            <span class="panel"><i style="background-image: url(art/bloom-low.webp); background-position: 91% 46%"></i></span>
+            <div class="text">
+                <p class="when">Past work<br>iGEM, March – September 2025</p>
                 <p>Computationally optimized the metabolic pathways of a microbial chassis for the sustainable production of rhamnolipid-based firefighting surfactants.</p>
                 <a href="https://2025.igem.wiki/ualberta/" target="_blank" rel="noopener">iGEM wiki</a>
-            </article>
-        </section>
+            </div>
+        </article>
     </main>
     <script>
         const root = document.documentElement, mode = document.querySelector('.mode');
