@@ -45,11 +45,11 @@ h1::after { content: ''; display: block; width: 62%; height: 1px; margin: 0.18em
 @media (prefers-reduced-motion: no-preference) { html:has(.vogue) { scroll-behavior: smooth; } }
 @keyframes drift { from { transform: translateY(7%) rotate(-5deg); } to { transform: translateY(-7%) rotate(5deg); } }
 
-/* Ratings: four decks, and one drawn card */
+/* Ratings: nine decks, and one drawn card */
 :root { --leaf: #15101f; --leaf2: #21173a; --edge: #5a4180; } :root[data-theme="light"] { --leaf: #f4efe3; --leaf2: #e4d9ef; --edge: #b7a3d3; }
 .ratings h1 { margin-top: 4svh; font-size: clamp(30px, 6vw, 96px); }
 .table { position: relative; isolation: isolate; display: grid; gap: clamp(26px, 4svh, 48px); margin-top: clamp(24px, 4svh, 48px); }
-.decks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3svh, 32px) clamp(16px, 3vw, 40px); width: min(100%, 50svh); margin: 0 auto; }
+.decks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4svh, 28px) clamp(16px, 3vw, 40px); width: min(100%, 46svh); margin: 0 auto; }
 .deck { border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
 .pile { position: relative; display: block; aspect-ratio: 5 / 8; margin-bottom: 18px; perspective: 700px; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
 .spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: spin 13s calc(var(--i) * 0.55s) cubic-bezier(0.45, 0, 0.55, 1) infinite; }      /* sways for a while, then the whole deck turns once, one after another */
@@ -73,7 +73,7 @@ symbol .h { stroke-width: 0.55; opacity: 0.85; } symbol .bg { fill: var(--leaf);
 .face h2 { font: italic 500 1.65em/1.15 'Bodoni Moda', Didot, serif; color: var(--title); } .face p { line-height: 1.4; }
 .sparks { display: flex; gap: 5px; } .sparks svg { width: 25px; height: 25px; fill: none; stroke: var(--accent); } .sparks .on { fill: var(--accent); }
 :root[data-theme="light"] :is(.art, .back) img { filter: brightness(0.55); }
-@media (min-width: 900px) { .table { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; } .card { width: min(330px, 40svh); } .decks { width: min(100%, 54svh); } }
+@media (min-width: 900px) { .table { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; } .card { width: min(330px, 40svh); } .decks { --g: clamp(12px, 1.6vw, 28px); display: flex; flex-wrap: wrap; justify-content: center; gap: 24px var(--g); width: min(100%, 80svh); } .deck { flex: 0 0 calc((100% - 4 * var(--g)) / 5 - 0.1px); padding: 0; } }
 @media (prefers-reduced-motion: reduce) { .pile { transition: none; } .spin { animation: none; } }
 
 /* Ratings: pieces used by the card tricks */
@@ -83,6 +83,8 @@ symbol .h { stroke-width: 0.55; opacity: 0.85; } symbol .bg { fill: var(--leaf);
 button.ghost { pointer-events: auto; cursor: pointer; } button.ghost .face { transition: transform 0.3s; } button.ghost:enabled:is(:hover, :focus-visible) .face { transform: translateY(-9%); box-shadow: 0 0 26px var(--accent); } button.ghost:focus-visible { outline: none; }
 .hm { font: italic 500 2.1em/1 'Bodoni Moda', Didot, serif; color: var(--title); }
 .circle { z-index: 0; display: grid; place-items: center; } .circle img { flex: none; width: 165%; max-width: none; filter: drop-shadow(0 0 10px var(--accent)); } :root[data-theme="light"] .circle img { filter: brightness(0.55); }
+.plane { z-index: 5; display: grid; place-items: center; } .plane svg { width: 34%; overflow: visible; fill: var(--leaf2); stroke: var(--accent); stroke-width: 0.8; stroke-linejoin: round; filter: drop-shadow(0 0 8px var(--accent)); }
+.pipe { z-index: 0; display: grid; place-items: center; } .pipe svg { overflow: visible; fill: none; stroke: var(--accent); stroke-width: 2; filter: drop-shadow(0 0 6px var(--accent)); } .pipe path { stroke-dasharray: 1; }
 .dust { z-index: 4; } .dust svg { display: block; width: 100%; height: 100%; fill: var(--accent); filter: drop-shadow(0 0 4px var(--accent)); }
 
 /* Ratings: everything in a deck, with an A to Z panel that stays in view */
@@ -103,24 +105,19 @@ button.ghost { pointer-events: auto; cursor: pointer; } button.ghost .face { tra
 .library li small { grid-column: 1 / -1; font-size: 0.86em; color: var(--accent); } .library .none { border: 0; }
 .library li p { grid-column: 1 / -1; max-width: 62ch; line-height: 1.45; } .library .sparks { gap: 3px; } .library .sparks svg { width: 17px; height: 17px; }
 
-/* Loading screen: a spark draws the spell circle line by line, the runes light up in turn, then it flares into the page */
+/* Loading screen: a spark draws one circle, then one seven-pointed star, and the page opens */
 .loader { --fresh: #fbffe0; display: none; position: fixed; inset: 0; z-index: 20; place-items: center; overflow: hidden; background: var(--bg); color: var(--accent); }
 :root[data-theme="light"] .loader { --fresh: #9a6fd6; }
 [data-load] .loader { display: grid; }
-.cast { --s: min(88vw, 80svh); position: relative; width: var(--s); height: var(--s); }
+.cast { --s: min(62vw, 46svh); position: relative; width: var(--s); height: var(--s); }
 .cast > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 .draw { overflow: visible; filter: drop-shadow(0 0 5px var(--accent)); }
 .ln { stroke-dasharray: 1; animation: draw var(--t) var(--d) ease-in-out both, cool 0.9s calc(var(--d) + var(--t) * 0.6) both; }
 .rn { animation: lit 0.7s var(--d) ease-out both; }
-.spark { fill: var(--fresh); transform-origin: 350px 350px; animation: turn 1.3s ease-in-out both, spent 0.4s 1.25s both; }
-.cast .flare { opacity: 0; filter: blur(calc(var(--s) * 0.01)) brightness(1.5); animation: flare 0.7s 2.95s ease-in both; }
-:root[data-theme="light"] .cast .flare { filter: blur(calc(var(--s) * 0.01)) brightness(0.7); }
-.cast .halo { background: radial-gradient(closest-side, rgba(190, 222, 84, 0.5), rgba(190, 222, 84, 0.14) 55%, transparent); animation: flare 1.9s 1.75s ease-in both; }
+.spark { fill: var(--fresh); transform-origin: 350px 350px; animation: turn 1.3s ease-in-out infinite; }
 @keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 4% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes cool { from { stroke: var(--fresh); } }
 @keyframes lit { from { opacity: 0; color: var(--fresh); stroke: var(--fresh); } 25% { opacity: 1; color: var(--fresh); stroke: var(--fresh); } to { opacity: 1; } }
-@keyframes spent { to { opacity: 0; } }
-@keyframes flare { from { opacity: 0; } to { opacity: 1; } }
 [data-load="out"] .loader { opacity: 0; transition: opacity 0.9s ease-in; pointer-events: none; }
 [data-load="out"] .cast { transform: scale(1.5); transition: transform 1s cubic-bezier(0.5, 0, 0.9, 0.4); }
 @keyframes turn { to { transform: rotate(360deg); } }
